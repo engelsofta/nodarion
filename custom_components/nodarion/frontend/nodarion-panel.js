@@ -4,7 +4,7 @@ import { renderLog, renderDnsLive, renderAi } from "./panel-activity.mjs?v=1.32.
 import { renderCards } from "./panel-devices.mjs?v=1.32.0";
 import { panelStyles } from "./panel-styles.mjs?v=1.32.0";
 import { NodarionStateClient } from "./nodarion-state.mjs?v=1.32.0";
-import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.32.0";
+import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.32.2";
 import { activeLocale, panelLocale, setPanelLocale, t, unsavedChanges } from "./panel-i18n.mjs?v=1.32.0";
 
 class EngelsoftNodarionPanel extends HTMLElement {
@@ -249,9 +249,9 @@ class EngelsoftNodarionPanel extends HTMLElement {
       await this._stateClient.mutate(payload);
     } catch (error) {
       await this._confirm({
-        title:t("Änderung fehlgeschlagen"),
-        message:error?.body?.message || error?.message || t("Die Änderung konnte nicht gespeichert werden."),
-        confirmLabel:t("Schließen"),
+        title:t("�nderung fehlgeschlagen"),
+        message:error?.body?.message || error?.message || t("Die �nderung konnte nicht gespeichert werden."),
+        confirmLabel:t("Schlie�en"),
         danger:true,
         showCancel:false,
       });
@@ -298,7 +298,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
       : this._settingsTab === "dns" ? t("DNS wird sofort gespeichert") : t("Alles gespeichert");
   }
 
-  _confirm({ title, message, confirmLabel = t("Bestätigen"), danger = false, showCancel = true }) {
+  _confirm({ title, message, confirmLabel = t("Best�tigen"), danger = false, showCancel = true }) {
     const host = this.shadowRoot.querySelector(".confirm-host");
     if (!host) return Promise.resolve(false);
     return new Promise((resolve) => {
@@ -335,7 +335,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
     button.disabled = true;
     button.classList.remove("saved", "failed");
     button.classList.add("busy");
-    button.innerHTML = `<ha-icon icon="mdi:loading"></ha-icon>${t("Speichert …")}`;
+    button.innerHTML = `<ha-icon icon="mdi:loading"></ha-icon>${t("Speichert .")}`;
     try {
       await this._stateClient.mutate({ action: "set_rules", rules });
       this._notifyTargetsDirty = false;
@@ -439,7 +439,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
     if (turnOff && entityId.endsWith("_query_log")) {
       const confirmed = await this._confirm({
         title: "Query-Log ausschalten?",
-        message: "Ohne Query-Log fehlen DNS-Live, Gerätezuordnung und Teile der KI-Auswertung.",
+        message: "Ohne Query-Log fehlen DNS-Live, Ger�tezuordnung und Teile der KI-Auswertung.",
         confirmLabel: "Trotzdem ausschalten",
         danger: true,
       });
@@ -506,7 +506,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
   }
 
   async _adguardAction(payload, confirmation = null) {
-    if (confirmation && !await this._confirm({ title:t("Änderung bestätigen"), message:confirmation, confirmLabel:t("Ausführen"), danger:true })) return;
+    if (confirmation && !await this._confirm({ title:t("�nderung best�tigen"), message:confirmation, confirmLabel:t("Ausf�hren"), danger:true })) return;
     if (this._activeTab === "dns") this._dnsLivePaused = true;
     try {
       const result = await this._hass.callApi(
@@ -528,7 +528,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
         this._renderSettings();
       }
     } catch (error) {
-      await this._confirm({ title:t("Änderung fehlgeschlagen"), message:error?.message || t("DNS-Änderung fehlgeschlagen."), confirmLabel:t("Schließen"), danger:true, showCancel:false });
+      await this._confirm({ title:t("�nderung fehlgeschlagen"), message:error?.message || t("DNS-�nderung fehlgeschlagen."), confirmLabel:t("Schlie�en"), danger:true, showCancel:false });
     }
   }
 
@@ -577,13 +577,13 @@ class EngelsoftNodarionPanel extends HTMLElement {
   _build() {
     this._built = true;
     const navigation = [
-      ["participants", "mdi:devices", t("Geräte")],
+      ["participants", "mdi:devices", t("Ger�te")],
       ["log", "mdi:text-box-search-outline", t("Ereignisse")],
       ["dns", "mdi:shield-check-outline", "DNS"],
       ["ai", "mdi:chart-line", t("Analyse")],
-      ["watch", "mdi:eye-outline", t("Überwachung")],
+      ["watch", "mdi:eye-outline", t("�berwachung")],
       ["mesh", "mdi:lan", meshMapLabel()],
-      ["settings", "mdi:cog-outline", t("Allgemeine Einstellungen öffnen")],
+      ["settings", "mdi:cog-outline", t("Allgemeine Einstellungen �ffnen")],
     ];
     this.shadowRoot.innerHTML = `
       <style>${panelStyles}${meshStyles}</style>
@@ -610,14 +610,14 @@ class EngelsoftNodarionPanel extends HTMLElement {
           <section class="connection-panel" hidden></section>
           <section class="metrics"></section>
           <section class="tab-view" data-view="participants">
-            <button class="column-picker-button table-column-picker" type="button" title="Tabellenspalten auswählen" aria-label="Tabellenspalten auswählen"><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>
+            <button class="column-picker-button table-column-picker" type="button" title="Tabellenspalten ausw�hlen" aria-label="Tabellenspalten ausw�hlen"><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>
             <div class="column-picker" hidden></div>
             <section class="table-panel device-list"></section>
           </section>
           <section class="tab-view" data-view="log" hidden>
             <section class="log-panel">
               <div class="log-title">
-                <div class="log-heading"><strong>${t("Live-Log")}</strong><span class="log-filter-summary" hidden><span class="log-filter-name"></span><button class="log-clear" title="Gerätefilter aufheben"><ha-icon icon="mdi:close"></ha-icon></button></span></div>
+                <div class="log-heading"><strong>${t("Live-Log")}</strong><span class="log-filter-summary" hidden><span class="log-filter-name"></span><button class="log-clear" title="Ger�tefilter aufheben"><ha-icon icon="mdi:close"></ha-icon></button></span></div>
                 <span class="live"><i class="dot"></i> LIVE</span>
               </div>
               <div class="log-list"></div>
@@ -980,7 +980,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
             domain: policy.dataset.domain,
             policy: policy.dataset.policy,
           },
-          `Domain „${policy.dataset.domain}“ wirklich blockieren?`
+          `Domain "${policy.dataset.domain}" wirklich blockieren?`
         );
         return;
       }
@@ -1066,7 +1066,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
       if (!event.target.matches(".pihole-domain-form")) return;
       event.preventDefault();
       const form = new FormData(event.target);
-      this._adguardAction({ action:"adguard_set_domain_policy", domain:String(form.get("domain") || "").trim(), policy:form.get("policy") }, t("Domain-Regel für alle derzeit konfigurierten Pi-hole-Gruppen speichern? Beim Sperren wird eine vorhandene exakte Freigabe dieser Domain entfernt."));
+      this._adguardAction({ action:"adguard_set_domain_policy", domain:String(form.get("domain") || "").trim(), policy:form.get("policy") }, t("Domain-Regel f�r alle derzeit konfigurierten Pi-hole-Gruppen speichern? Beim Sperren wird eine vorhandene exakte Freigabe dieser Domain entfernt."));
     });
     this.shadowRoot.addEventListener("click", (event) => {
       const guiButton = event.target.closest(".device-gui-button");
@@ -1133,7 +1133,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
         return;
       }
       if (event.target.closest(".end-learning")) {
-        this._confirm({ title:t("Lernphase beenden"), message:t("Neue Geräte werden danach wieder geprüft."), confirmLabel:t("Jetzt beenden") }).then((confirmed) => {
+        this._confirm({ title:t("Lernphase beenden"), message:t("Neue Ger�te werden danach wieder gepr�ft."), confirmLabel:t("Jetzt beenden") }).then((confirmed) => {
           if (confirmed) {
           this._monitorAction({ action: "end_learning" });
           }
@@ -1214,19 +1214,19 @@ class EngelsoftNodarionPanel extends HTMLElement {
       const helpButton = event.target.closest("[data-settings-help]");
       if (helpButton) {
         const help = {
-          basics:[t("Grundlagen"), t("Mit Überwachung aktiv werden sämtliche Warn- und Prüfregeln gemeinsam geschaltet. Die Erkennung und Anzeige der Teilnehmer läuft unabhängig davon weiter."), t("Die Lernphase behandelt bereits vorhandene Teilnehmer vorübergehend als bekannt. Neue Warnungen greifen nach Ablauf der eingestellten Tage.")],
-          vlans:[t("VLANs und Netzwerksegmente"), t("Jeder Eintrag ordnet ein IPv4-Subnetz einem Namen, einer VLAN-ID und einer Farbe zu. Die VLAN-Farbe erscheint am rechten Rand der Gerätetabelle; interne Kennzeichnungen wie Gastnetz oder Einrichtungsbereich bleiben links."), t("Vertrauenswürdig steht für normale interne Geräte. Eingeschränkt ist für IoT- oder begrenzte Netze gedacht. Gast nimmt Teilnehmer von der regulären Internet-Freigabeprüfung aus. Isoliert stuft einen Wechsel in dieses Segment als kritisch ein. Infrastruktur schützt Router, Switches und Access Points vor der normalen Gerätesperre."), t("Überwachung aktiviert den Ping-/TCP-Scanner und VLAN-Wechselwarnungen für dieses Subnetz. Deaktivierte Segmente bleiben zugeordnet und sichtbar, werden aber nicht aktiv durch den Segmentscanner geprüft. Subnetze dürfen sich nicht überschneiden.")],
-          presence:[t("Anwesenheit"), t("Haus-markierte Geräte melden sich sofort als anwesend. Erst wenn ein Gerät länger als das Anwesenheits-Timeout nicht erreichbar ist, gilt es als abwesend."), t("Der optionale Home-Assistant-Binary-Sensor ist aktiv, sobald mindestens eines dieser Geräte zuhause ist. Er eignet sich beispielsweise für Licht-, Heizungs- oder Alarm-Automationen.")],
-          devices:[t("Geräteüberwachung"), t("Neue Geräte werden erst nach der Bestätigungszeit gemeldet. Kurze oder fehlerhafte Erkennungen lösen dadurch nicht sofort eine Warnung aus."), t("Für Geräte mit Stern gilt die Offline-Frist. Nach deren Ablauf erscheint eine Warnung, sofern das Gerät weiterhin nicht erreichbar ist.")],
-          onboarding:[t("Neue Geräte"), t("Der Bereich für neue Geräte kennzeichnet Teilnehmer im angegebenen DHCP-Adressbereich als neu. Adressen außerhalb dieses Bereichs erscheinen als regulärer Bereich."), t("Bei automatischer Übernahme liest Nodarion Start und Ende direkt aus der FRITZ!Box. Optional können neue Geräte sofort überwacht oder zusätzlich in Home Assistant gemeldet werden.")],
-          guest:[t("Gastzugang"), t("Ist die Gastnetzüberwachung aktiv, übernimmt Nodarion Teilnehmer aus dem FRITZ!Box-Gastzugang, zeigt sie in der Tabelle an und protokolliert ihre Aktivität. Gastgeräte sind von der normalen Internet-Freigabeprüfung ausgenommen."), t("Neue Gäste können beim ersten Verbinden gemeldet werden. Die Ruhezeitprüfung hebt Gastaktivität im festgelegten Zeitraum hervor; die maximale Gastdauer erzeugt nach Ablauf der gewählten Stunden eine Warnung.")],
-          quiet:[t("Ruhezeiten"), t("Während der Ruhezeit kann das Aktivwerden eines Geräts als Auffälligkeit gemeldet werden. Zeiträume über Mitternacht, beispielsweise 23:00 bis 06:00 Uhr, werden automatisch korrekt behandelt."), t("Ist die Prüfung deaktiviert, beeinflusst die Ruhezeit weder Erkennung noch Anwesenheitssteuerung.")],
-          checks:[t("Weitere Prüfungen"), t("Häufige Online-/Offline-Wechsel innerhalb einer Stunde kennzeichnen eine instabile Verbindung. Der Grenzwert bestimmt, ab wie vielen Wechseln eine Warnung wegen instabiler Verbindung entsteht."), t("Die Identitätsprüfung meldet, wenn an derselben IP-Adresse eine andere MAC-Adresse erscheint. Ein Wechsel wird erst nach wiederholter Bestätigung übernommen, damit einzelne fehlerhafte Scans keinen Alarm auslösen.")],
-          notifications:[t("Benachrichtigungen"), t("Die HA-Glocke zeigt neue Auffälligkeiten als dauerhafte Meldung direkt in Home Assistant. Warnungen und kritische Meldungen können unabhängig voneinander an die ausgewählten Ziele gesendet werden."), t("Unabhängig von diesen Schaltern erzeugt jede neue Warnung das Home-Assistant-Ereignis nodarion_alert. Damit lassen sich eigene Automationen und weitere Eskalationswege bauen.")],
-          targets:[t("Benachrichtigungsziele"), t("Hier legst du fest, welche in Home Assistant eingerichteten Notify-Dienste Nodarion verwenden darf, beispielsweise die Companion App oder einen Telegram Bot."), t("Alle und Keine ändern nur die aktuelle Auswahl. Wirksam wird sie zusammen mit den übrigen Änderungen erst nach dem Speichern. Ohne ausgewähltes Ziel bleiben HA-Glocke und nodarion_alert weiterhin verfügbar.")],
-          adguard:[...(this._dnsProvider().id === "pihole" ? [t("Pi-hole DNS-Schutz"), t("Der Schalter aktiviert oder deaktiviert die DNS-Blockierung von Pi-hole. Protokollierung, Datenschutzstufe und Gruppen verwaltest du in Pi-hole."), t("Domain-Regeln in Nodarion gelten für alle derzeit konfigurierten Pi-hole-Gruppen. Clientbezogene Freigaben, Regex-Regeln und weitere Pi-hole-Einstellungen bleiben in der Pi-hole-Oberfläche.")] : [t("Schutzfunktionen"), t("Gesamtschutz ist der Hauptschalter von AdGuard Home. DNS-Filterung wendet Blocklisten und eigene Regeln an; Safe Browsing blockiert bekannte Phishing- und Malware-Ziele; Jugendschutz sperrt nicht jugendfreie Inhalte; Safe Search erzwingt den sicheren Modus unterstützter Suchmaschinen."), t("Das Query-Log wird für DNS-Live, Gerätezuordnung und KI-Auswertungen benötigt. Wird es ausgeschaltet, arbeitet der DNS-Schutz weiter, Nodarion erhält jedoch keine aktuellen DNS-Anfragen mehr.")])],
-          ai:[t("KI-Analyse"), t("Die tägliche Auswertung fasst Netzwerkzustand, Änderungen und Auffälligkeiten nach dem gewählten Zeitpunkt zusammen. Eine manuelle Analyse bleibt im KI-Reiter jederzeit möglich."), t("Mit anonymisiertem DNS-Datenschutz werden keine lesbaren Domainnamen an die KI übergeben. Domainnamen mitsenden ermöglicht detailliertere Bewertungen, gibt aber entsprechend mehr Informationen weiter.")],
-          cleanup:[t("Bereinigung"), t("Anzeige bereinigen entfernt alte Offline-Einträge, behält aber gespeicherte Gerätefreigaben. Vollständig vergessen entfernt zusätzlich Überwachungs- und Anwesenheitsmarkierungen."), t("Vor beiden Aktionen zeigt Nodarion die Anzahl betroffener und geschützter Teilnehmer an und fragt nochmals nach.")],
+          basics:[t("Grundlagen"), t("Mit �berwachung aktiv werden s�mtliche Warn- und Pr�fregeln gemeinsam geschaltet. Die Erkennung und Anzeige der Teilnehmer l�uft unabh�ngig davon weiter."), t("Die Lernphase behandelt bereits vorhandene Teilnehmer vor�bergehend als bekannt. Neue Warnungen greifen nach Ablauf der eingestellten Tage.")],
+          vlans:[t("VLANs und Netzwerksegmente"), t("Jeder Eintrag ordnet ein IPv4-Subnetz einem Namen, einer VLAN-ID und einer Farbe zu. Die VLAN-Farbe erscheint am rechten Rand der Ger�tetabelle; interne Kennzeichnungen wie Gastnetz oder Einrichtungsbereich bleiben links."), t("Vertrauensw�rdig steht f�r normale interne Ger�te. Eingeschr�nkt ist f�r IoT- oder begrenzte Netze gedacht. Gast nimmt Teilnehmer von der regul�ren Internet-Freigabepr�fung aus. Isoliert stuft einen Wechsel in dieses Segment als kritisch ein. Infrastruktur sch�tzt Router, Switches und Access Points vor der normalen Ger�tesperre."), t("�berwachung aktiviert den Ping-/TCP-Scanner und VLAN-Wechselwarnungen f�r dieses Subnetz. Deaktivierte Segmente bleiben zugeordnet und sichtbar, werden aber nicht aktiv durch den Segmentscanner gepr�ft. Subnetze d�rfen sich nicht �berschneiden.")],
+          presence:[t("Anwesenheit"), t("Haus-markierte Ger�te melden sich sofort als anwesend. Erst wenn ein Ger�t l�nger als das Anwesenheits-Timeout nicht erreichbar ist, gilt es als abwesend."), t("Der optionale Home-Assistant-Binary-Sensor ist aktiv, sobald mindestens eines dieser Ger�te zuhause ist. Er eignet sich beispielsweise f�r Licht-, Heizungs- oder Alarm-Automationen.")],
+          devices:[t("Ger�te�berwachung"), t("Neue Ger�te werden erst nach der Best�tigungszeit gemeldet. Kurze oder fehlerhafte Erkennungen l�sen dadurch nicht sofort eine Warnung aus."), t("F�r Ger�te mit Stern gilt die Offline-Frist. Nach deren Ablauf erscheint eine Warnung, sofern das Ger�t weiterhin nicht erreichbar ist.")],
+          onboarding:[t("Neue Ger�te"), t("Der Bereich f�r neue Ger�te kennzeichnet Teilnehmer im angegebenen DHCP-Adressbereich als neu. Adressen au�erhalb dieses Bereichs erscheinen als regul�rer Bereich."), t("Bei automatischer �bernahme liest Nodarion Start und Ende direkt aus der FRITZ!Box. Optional k�nnen neue Ger�te sofort �berwacht oder zus�tzlich in Home Assistant gemeldet werden.")],
+          guest:[t("Gastzugang"), t("Ist die Gastnetz�berwachung aktiv, �bernimmt Nodarion Teilnehmer aus dem FRITZ!Box-Gastzugang, zeigt sie in der Tabelle an und protokolliert ihre Aktivit�t. Gastger�te sind von der normalen Internet-Freigabepr�fung ausgenommen."), t("Neue G�ste k�nnen beim ersten Verbinden gemeldet werden. Die Ruhezeitpr�fung hebt Gastaktivit�t im festgelegten Zeitraum hervor; die maximale Gastdauer erzeugt nach Ablauf der gew�hlten Stunden eine Warnung.")],
+          quiet:[t("Ruhezeiten"), t("W�hrend der Ruhezeit kann das Aktivwerden eines Ger�ts als Auff�lligkeit gemeldet werden. Zeitr�ume �ber Mitternacht, beispielsweise 23:00 bis 06:00 Uhr, werden automatisch korrekt behandelt."), t("Ist die Pr�fung deaktiviert, beeinflusst die Ruhezeit weder Erkennung noch Anwesenheitssteuerung.")],
+          checks:[t("Weitere Pr�fungen"), t("H�ufige Online-/Offline-Wechsel innerhalb einer Stunde kennzeichnen eine instabile Verbindung. Der Grenzwert bestimmt, ab wie vielen Wechseln eine Warnung wegen instabiler Verbindung entsteht."), t("Die Identit�tspr�fung meldet, wenn an derselben IP-Adresse eine andere MAC-Adresse erscheint. Ein Wechsel wird erst nach wiederholter Best�tigung �bernommen, damit einzelne fehlerhafte Scans keinen Alarm ausl�sen.")],
+          notifications:[t("Benachrichtigungen"), t("Die HA-Glocke zeigt neue Auff�lligkeiten als dauerhafte Meldung direkt in Home Assistant. Warnungen und kritische Meldungen k�nnen unabh�ngig voneinander an die ausgew�hlten Ziele gesendet werden."), t("Unabh�ngig von diesen Schaltern erzeugt jede neue Warnung das Home-Assistant-Ereignis nodarion_alert. Damit lassen sich eigene Automationen und weitere Eskalationswege bauen.")],
+          targets:[t("Benachrichtigungsziele"), t("Hier legst du fest, welche in Home Assistant eingerichteten Notify-Dienste Nodarion verwenden darf, beispielsweise die Companion App oder einen Telegram Bot."), t("Alle und Keine �ndern nur die aktuelle Auswahl. Wirksam wird sie zusammen mit den �brigen �nderungen erst nach dem Speichern. Ohne ausgew�hltes Ziel bleiben HA-Glocke und nodarion_alert weiterhin verf�gbar.")],
+          adguard:[...(this._dnsProvider().id === "pihole" ? [t("Pi-hole DNS-Schutz"), t("Der Schalter aktiviert oder deaktiviert die DNS-Blockierung von Pi-hole. Protokollierung, Datenschutzstufe und Gruppen verwaltest du in Pi-hole."), t("Domain-Regeln in Nodarion gelten f�r alle derzeit konfigurierten Pi-hole-Gruppen. Clientbezogene Freigaben, Regex-Regeln und weitere Pi-hole-Einstellungen bleiben in der Pi-hole-Oberfl�che.")] : [t("Schutzfunktionen"), t("Gesamtschutz ist der Hauptschalter von AdGuard Home. DNS-Filterung wendet Blocklisten und eigene Regeln an; Safe Browsing blockiert bekannte Phishing- und Malware-Ziele; Jugendschutz sperrt nicht jugendfreie Inhalte; Safe Search erzwingt den sicheren Modus unterst�tzter Suchmaschinen."), t("Das Query-Log wird f�r DNS-Live, Ger�tezuordnung und KI-Auswertungen ben�tigt. Wird es ausgeschaltet, arbeitet der DNS-Schutz weiter, Nodarion erh�lt jedoch keine aktuellen DNS-Anfragen mehr.")])],
+          ai:[t("KI-Analyse"), t("Die t�gliche Auswertung fasst Netzwerkzustand, �nderungen und Auff�lligkeiten nach dem gew�hlten Zeitpunkt zusammen. Eine manuelle Analyse bleibt im KI-Reiter jederzeit m�glich."), t("Mit anonymisiertem DNS-Datenschutz werden keine lesbaren Domainnamen an die KI �bergeben. Domainnamen mitsenden erm�glicht detailliertere Bewertungen, gibt aber entsprechend mehr Informationen weiter.")],
+          cleanup:[t("Bereinigung"), t("Anzeige bereinigen entfernt alte Offline-Eintr�ge, beh�lt aber gespeicherte Ger�tefreigaben. Vollst�ndig vergessen entfernt zus�tzlich �berwachungs- und Anwesenheitsmarkierungen."), t("Vor beiden Aktionen zeigt Nodarion die Anzahl betroffener und gesch�tzter Teilnehmer an und fragt nochmals nach.")],
         }[helpButton.dataset.settingsHelp];
         if (!help) return;
         this._settingsHelp = help;
@@ -1253,7 +1253,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
         const selected = settingsView.querySelectorAll("[data-notify-target]:checked").length;
         const total = settingsView.querySelectorAll("[data-notify-target]").length;
         const count = settingsView.querySelector(".notify-target-count");
-        if (count) count.textContent = t("{0} von {1} ausgewählt", selected, total);
+        if (count) count.textContent = t("{0} von {1} ausgew�hlt", selected, total);
         this._dirtyRules.add("notify_targets");
         this._captureSettingsDraft(settingsView);
         this._updateSettingsDirtyUi(settingsView);
@@ -1338,7 +1338,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
         const selected = settingsView.querySelectorAll("[data-notify-target]:checked").length;
         const total = settingsView.querySelectorAll("[data-notify-target]").length;
         const count = settingsView.querySelector(".notify-target-count");
-        if (count) count.textContent = t("{0} von {1} ausgewählt", selected, total);
+        if (count) count.textContent = t("{0} von {1} ausgew�hlt", selected, total);
         this._dirtyRules.add("notify_targets");
       }
       const rule = event.target?.dataset?.rule;
@@ -1474,7 +1474,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
     ).length;
     const alertCount = Number(this._monitor.summary?.active || 0);
     const latest = entities.reduce((date, entity) => entity.last_updated > date ? entity.last_updated : date, "");
-    const age = latest ? new Intl.DateTimeFormat(activeLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(latest)) : "–";
+    const age = latest ? new Intl.DateTimeFormat(activeLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date(latest)) : "-";
     const connections = this._monitor.connection_status || {};
     const configuredConnections = Object.values(connections).filter(
       (connection) => connection.configured
@@ -1487,7 +1487,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
       const connectionLabel = t("{0}/{1} Verbindungen aktiv", activeConnections, configuredConnections.length);
       const label = connectionStatus.querySelector("span");
       if (label) label.textContent = connectionLabel;
-      connectionStatus.title = `${connectionLabel} · letztes Update ${age}`;
+      connectionStatus.title = `${connectionLabel} � letztes Update ${age}`;
     }
     const eventCount = (this._monitor.events || []).length;
     const adguardConnection = connections.adguard || {};
@@ -1504,25 +1504,25 @@ class EngelsoftNodarionPanel extends HTMLElement {
       ? t("{0} % blockiert", Number(dnsRatioEntity.state).toLocaleString(activeLocale(), {
         minimumFractionDigits: 1, maximumFractionDigits: 1,
       }))
-      : t("Blockquote nicht verfügbar");
+      : t("Blockquote nicht verf�gbar");
     const latestAiReport = this._monitor.ai_analysis?.reports?.[0];
-    const aiScore = latestAiReport ? `${Number(latestAiReport.score)}/10` : "–";
+    const aiScore = latestAiReport ? `${Number(latestAiReport.score)}/10` : "-";
     const aiNote = latestAiReport?.summary || (
       this._monitor.rules?.ai_analysis_enabled
-        ? t("Tägliche Analyse aktiviert")
+        ? t("T�gliche Analyse aktiviert")
         : t("Noch keine Bewertung")
     );
     const metrics = this.shadowRoot.querySelector(".metrics");
     metrics.classList.toggle("overview-expanded", this._mobileOverviewExpanded);
     metrics.innerHTML = `
       <article class="metric devices">
-        <div class="metric-label-row"><div class="metric-label">${t("Netzwerkgeräte")}</div>
-          <button class="mobile-overview-toggle" type="button" aria-label="${t("Übersicht ein- oder ausklappen")}" title="${t("Übersicht ein- oder ausklappen")}" aria-expanded="${this._mobileOverviewExpanded}" aria-controls="mobile-metric-overview"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
+        <div class="metric-label-row"><div class="metric-label">${t("Netzwerkger�te")}</div>
+          <button class="mobile-overview-toggle" type="button" aria-label="${t("�bersicht ein- oder ausklappen")}" title="${t("�bersicht ein- oder ausklappen")}" aria-expanded="${this._mobileOverviewExpanded}" aria-controls="mobile-metric-overview"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
         </div>
         <div class="device-counts">
-          <button class="device-count online ${this._columnFilters.state === "on" ? "active" : ""}" type="button" data-quick-filter="state" data-quick-filter-value="on" title="${t("Nur Online-Geräte anzeigen")}"><strong>${online}</strong><span>Online</span></button>
-          <button class="device-count offline ${this._columnFilters.state === "off" ? "active" : ""}" type="button" data-quick-filter="state" data-quick-filter-value="off" title="${t("Nur Offline-Geräte anzeigen")}"><strong>${entities.length - online}</strong><span>Offline</span></button>
-          <button class="device-count new ${this._columnFilters.onboarding === "onboarding" ? "active" : ""}" type="button" data-quick-filter="onboarding" data-quick-filter-value="onboarding" title="${t("{0} neue Geräte im Einrichtungsbereich", onboarding)}"><strong>${onboarding}</strong><span>${t("Neu")}</span></button>
+          <button class="device-count online ${this._columnFilters.state === "on" ? "active" : ""}" type="button" data-quick-filter="state" data-quick-filter-value="on" title="${t("Nur Online-Ger�te anzeigen")}"><strong>${online}</strong><span>Online</span></button>
+          <button class="device-count offline ${this._columnFilters.state === "off" ? "active" : ""}" type="button" data-quick-filter="state" data-quick-filter-value="off" title="${t("Nur Offline-Ger�te anzeigen")}"><strong>${entities.length - online}</strong><span>Offline</span></button>
+          <button class="device-count new ${this._columnFilters.onboarding === "onboarding" ? "active" : ""}" type="button" data-quick-filter="onboarding" data-quick-filter-value="onboarding" title="${t("{0} neue Ger�te im Einrichtungsbereich", onboarding)}"><strong>${onboarding}</strong><span>${t("Neu")}</span></button>
           ${guestMonitoring ? `<button class="device-count guest-inline" type="button" title="${t("Gastzugang anzeigen")}"><strong>${guestClients}</strong><span>${guestInfo.enabled ? t("Gastnetz an") : t("Gastnetz aus")}</span></button>` : ""}
         </div>
       </article>
@@ -1541,7 +1541,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
           ${adguardConnection.configured && dnsWebUrl && this._hass.user?.is_admin
             ? `<a class="metric-status-value dns-integration-link" href="${esc(dnsWebUrl)}" title="${esc(dnsProvider.name)}">${esc(dnsStatus)}</a>`
             : `<div class="metric-status-value" title="${esc(dnsStatus)}">${esc(dnsStatus)}</div>`}
-          <button class="metric-note metric-entity-link" type="button" data-entity-id="sensor.nodarion_dns_blockquote" title="${t("Home-Assistant-Dialog öffnen")}">${esc(dnsRatio)}</button>
+          <button class="metric-note metric-entity-link" type="button" data-entity-id="sensor.nodarion_dns_blockquote" title="${t("Home-Assistant-Dialog �ffnen")}">${esc(dnsRatio)}</button>
         </div>
       </article>
       <article class="metric ai-metric" title="${esc(aiNote)}">
@@ -1552,7 +1552,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
         </div>
       </article>
       <article class="metric watch-metric">
-        <div class="metric-label-row"><div class="metric-label">${t("Überwachung {0}", alertCount ? `<span class="metric-alert-badge">${alertCount}</span>` : "")}</div></div>
+        <div class="metric-label-row"><div class="metric-label">${t("�berwachung {0}", alertCount ? `<span class="metric-alert-badge">${alertCount}</span>` : "")}</div></div>
         <div class="function-counts">
           <button class="function-count favorite ${this._columnFilters.watch === "monitored" ? "active" : ""}" type="button" data-quick-filter="watch" data-quick-filter-value="monitored" title="${t("Favoriten: {0} gesamt, {1} online", important, importantOnline)}"><strong><ha-icon icon="mdi:star-outline"></ha-icon>${important}/${importantOnline}</strong><span>${t("Favoriten")}</span></button>
           <button class="function-count notify ${this._columnFilters.watch === "notify" ? "active" : ""}" type="button" data-quick-filter="watch" data-quick-filter-value="notify" title="${t("Glocke: {0} gesamt, {1} online", notifications, notificationsOnline)}"><strong><ha-icon icon="mdi:bell-outline"></ha-icon>${notifications}/${notificationsOnline}</strong><span>${t("Glocke")}</span></button>
@@ -1636,7 +1636,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
           "[data-notify-target]"
         ).length;
         const count = this.shadowRoot.querySelector(".notify-target-count");
-        if (count) count.textContent = t("{0} von {1} ausgewählt", selected, total);
+        if (count) count.textContent = t("{0} von {1} ausgew�hlt", selected, total);
       }
       updatedNotifyTargetList.scrollTop = scrollState.notifyTargetTop;
     }
@@ -1651,9 +1651,9 @@ class EngelsoftNodarionPanel extends HTMLElement {
         || this._monitor.known_hosts.includes(key);
     }).length;
     const question = forget
-      ? t("{0} Offline-Teilnehmer vollständig vergessen? Bei {1} davon werden auch Freigaben oder Überwachungseinstellungen entfernt.", offline.length, protectedCount)
-      : t("{0} Offline-Anzeigen bereinigen? Gespeicherte Gerätefreigaben bleiben erhalten.", offline.length);
-    if (!offline.length || !await this._confirm({ title:t("Offline-Geräte bereinigen"), message:question, confirmLabel:forget ? t("Vollständig vergessen") : t("Anzeige bereinigen"), danger:forget })) return;
+      ? t("{0} Offline-Teilnehmer vollst�ndig vergessen? Bei {1} davon werden auch Freigaben oder �berwachungseinstellungen entfernt.", offline.length, protectedCount)
+      : t("{0} Offline-Anzeigen bereinigen? Gespeicherte Ger�tefreigaben bleiben erhalten.", offline.length);
+    if (!offline.length || !await this._confirm({ title:t("Offline-Ger�te bereinigen"), message:question, confirmLabel:forget ? t("Vollst�ndig vergessen") : t("Anzeige bereinigen"), danger:forget })) return;
     button.classList.add("busy");
     button.disabled = true;
     try {
@@ -1663,12 +1663,12 @@ class EngelsoftNodarionPanel extends HTMLElement {
       const removed = Number(response.cleanup_result?.removed || 0);
       const result = this.shadowRoot.querySelector(".cleanup-result");
       result.textContent = removed
-        ? `${removed} Offline-${removed === 1 ? t("Gerät") : t("Geräte")} entfernt.`
-        : t("Keine Offline-Geräte gefunden.");
+        ? `${removed} Offline-${removed === 1 ? t("Ger�t") : t("Ger�te")} entfernt.`
+        : t("Keine Offline-Ger�te gefunden.");
       result.classList.add("visible");
     } catch (_error) {
       const result = this.shadowRoot.querySelector(".cleanup-result");
-      result.textContent = t("Bereinigung konnte nicht ausgeführt werden.");
+      result.textContent = t("Bereinigung konnte nicht ausgef�hrt werden.");
       result.classList.add("visible");
     } finally {
       this.shadowRoot.querySelectorAll(".danger-zone .cleanup").forEach((currentButton) => {
@@ -1681,22 +1681,22 @@ class EngelsoftNodarionPanel extends HTMLElement {
   async _approveInternet(button) {
     if (button.classList.contains("block-internet")) {
       const name = button.dataset.name || button.dataset.key;
-      if (!await this._confirm({ title:t("Internetzugang sperren"), message:t("Internetzugang für „{0}“ sperren? Das Gerät bleibt im Heimnetz erreichbar. Die Sperre bleibt auch während der Lernphase bestehen.", name), confirmLabel:t("Sperren"), danger:true })) return;
+      if (!await this._confirm({ title:t("Internetzugang sperren"), message:t("Internetzugang f�r "{0}" sperren? Das Ger�t bleibt im Heimnetz erreichbar. Die Sperre bleibt auch w�hrend der Lernphase bestehen.", name), confirmLabel:t("Sperren"), danger:true })) return;
       button.disabled = true;
       try {
         await this._stateClient.mutate({ action:"block_internet", key:button.dataset.key });
       } catch (error) {
-        await this._confirm({ title:t("Sperre fehlgeschlagen"), message:error?.body?.message || error?.message || t("Internetzugang konnte nicht gesperrt werden."), confirmLabel:t("Schließen"), danger:true, showCancel:false });
+        await this._confirm({ title:t("Sperre fehlgeschlagen"), message:error?.body?.message || error?.message || t("Internetzugang konnte nicht gesperrt werden."), confirmLabel:t("Schlie�en"), danger:true, showCancel:false });
       } finally {
         button.disabled = false;
       }
       return;
     }
     const name = button.dataset.name || button.dataset.key;
-    if (!await this._confirm({ title:t("Gerät freigeben"), message:t("Internetzugang für „{0}“ freigeben und das Gerät dauerhaft bestätigen?", name), confirmLabel:t("Freigeben") })) return;
+    if (!await this._confirm({ title:t("Ger�t freigeben"), message:t("Internetzugang f�r "{0}" freigeben und das Ger�t dauerhaft best�tigen?", name), confirmLabel:t("Freigeben") })) return;
     button.disabled = true;
     const original = button.textContent;
-    button.textContent = "Wird freigegeben …";
+    button.textContent = "Wird freigegeben .";
     try {
       await this._stateClient.mutate({
         action: "approve_internet", key: button.dataset.key,
@@ -1704,7 +1704,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
       button.textContent = t("Freigegeben");
     } catch (error) {
       const detail = error?.body?.message || error?.message;
-      await this._confirm({ title:t("Freigabe fehlgeschlagen"), message:detail ? t("Die FRITZ!Box konnte den Internetzugang nicht freigeben: {0}", detail) : t("Die FRITZ!Box konnte den Internetzugang nicht freigeben. Bitte Benutzerrechte und TR-064-Unterstützung prüfen."), confirmLabel:t("Schließen"), danger:true, showCancel:false });
+      await this._confirm({ title:t("Freigabe fehlgeschlagen"), message:detail ? t("Die FRITZ!Box konnte den Internetzugang nicht freigeben: {0}", detail) : t("Die FRITZ!Box konnte den Internetzugang nicht freigeben. Bitte Benutzerrechte und TR-064-Unterst�tzung pr�fen."), confirmLabel:t("Schlie�en"), danger:true, showCancel:false });
       button.disabled = false;
       button.textContent = original;
     }
@@ -1738,41 +1738,41 @@ class EngelsoftNodarionPanel extends HTMLElement {
       info.enabled && entity.state === "on" && entity.attributes.guest_network
     );
     const since = this._monitor.guest_since || {};
-    const detail = (label, value) => `<div class="guest-status-card"><span>${esc(label)}</span><strong>${esc(value ?? t("Nicht verfügbar"))}</strong></div>`;
+    const detail = (label, value) => `<div class="guest-status-card"><span>${esc(label)}</span><strong>${esc(value ?? t("Nicht verf�gbar"))}</strong></div>`;
     const clients = guests.map((entity) => {
       const attr = entity.attributes;
       const key = attr.nodarion_key || `ip_${attr.ip_address}`;
       const name = attr.hostname || attr.friendly_name || attr.ip_address;
       const connected = since[key] ? formatStateChanged(since[key]) : "Online";
-      return `<div class="guest-client"><div><strong>${esc(name)}</strong><small>${esc(attr.ip_address || t("Nicht verfügbar"))} · ${esc(attr.mac_address || "MAC nicht erkannt")}${attr.mac_vendor ? ` · ${esc(attr.mac_vendor)}` : ""}</small></div><small>${esc(connected)}</small></div>`;
+      return `<div class="guest-client"><div><strong>${esc(name)}</strong><small>${esc(attr.ip_address || t("Nicht verf�gbar"))} � ${esc(attr.mac_address || "MAC nicht erkannt")}${attr.mac_vendor ? ` � ${esc(attr.mac_vendor)}` : ""}</small></div><small>${esc(connected)}</small></div>`;
     }).join("");
     const remaining = Number(info.time_remaining_seconds);
     const qrCode = String(info.qr_code || "");
     const qrHtml = qrCode.startsWith("data:image/svg+xml;base64,")
-      ? `<div class="guest-qr"><img src="${esc(qrCode)}" alt="${t("QR-Code für das Gast-WLAN {0}", esc(info.ssid || ""))}"><div class="guest-qr-copy"><h3>${t("Mit dem Gast-WLAN verbinden")}</h3><p>${t("QR-Code mit der Handykamera scannen und direkt mit")} <strong>${esc(info.ssid || "dem Gast-WLAN")}</strong> verbinden.</p></div></div>`
-      : `<div class="guest-qr-unavailable">${info.qr_code_restricted ? t("Der WLAN-QR-Code ist nur für Home-Assistant-Administratoren sichtbar.") : info.enabled ? t("Die FRITZ!Box konnte für dieses Gast-WLAN keinen QR-Code bereitstellen.") : t("Der QR-Code ist verfügbar, sobald der Gastzugang aktiv ist.")}</div>`;
+      ? `<div class="guest-qr"><img src="${esc(qrCode)}" alt="${t("QR-Code f�r das Gast-WLAN {0}", esc(info.ssid || ""))}"><div class="guest-qr-copy"><h3>${t("Mit dem Gast-WLAN verbinden")}</h3><p>${t("QR-Code mit der Handykamera scannen und direkt mit")} <strong>${esc(info.ssid || "dem Gast-WLAN")}</strong> verbinden.</p></div></div>`
+      : `<div class="guest-qr-unavailable">${info.qr_code_restricted ? t("Der WLAN-QR-Code ist nur f�r Home-Assistant-Administratoren sichtbar.") : info.enabled ? t("Die FRITZ!Box konnte f�r dieses Gast-WLAN keinen QR-Code bereitstellen.") : t("Der QR-Code ist verf�gbar, sobald der Gastzugang aktiv ist.")}</div>`;
     host.innerHTML = `<div class="guest-modal-backdrop"><section class="guest-modal" role="dialog" aria-modal="true" aria-labelledby="guest-modal-title">
       <div class="guest-modal-head">
         <h2 id="guest-modal-title"><ha-icon icon="mdi:wifi-star"></ha-icon>${t("FRITZ!Box-Gastzugang")}</h2>
         <div class="guest-header-actions">
-          <button class="guest-toggle" type="button" role="switch" aria-label="${t("Gast-WLAN")}" aria-checked="${Boolean(info.enabled)}" ${this._guestToggleBusy || !info.available || info.ap_type !== "guest" ? "disabled" : ""}><span class="guest-toggle-track"><span></span></span><strong>${this._guestToggleBusy ? t("Wird umgeschaltet …") : info.enabled ? t("Ein") : t("Aus")}</strong></button>
-          <button class="guest-close" type="button" aria-label="${t("Schließen")}"><ha-icon icon="mdi:close"></ha-icon></button>
+          <button class="guest-toggle" type="button" role="switch" aria-label="${t("Gast-WLAN")}" aria-checked="${Boolean(info.enabled)}" ${this._guestToggleBusy || !info.available || info.ap_type !== "guest" ? "disabled" : ""}><span class="guest-toggle-track"><span></span></span><strong>${this._guestToggleBusy ? t("Wird umgeschaltet .") : info.enabled ? t("Ein") : t("Aus")}</strong></button>
+          <button class="guest-close" type="button" aria-label="${t("Schlie�en")}"><ha-icon icon="mdi:close"></ha-icon></button>
         </div>
       </div>
       ${this._guestToggleError ? `<p class="guest-toggle-error" role="alert">${esc(this._guestToggleError)}</p>` : ""}
       <div class="guest-status-grid">
-        ${detail("Status", info.available === false ? t("Nicht verfügbar") : info.enabled ? t("Aktiv") : t("Deaktiviert"))}
-        ${detail(t("Gäste online"), guests.length)}
+        ${detail("Status", info.available === false ? t("Nicht verf�gbar") : info.enabled ? t("Aktiv") : t("Deaktiviert"))}
+        ${detail(t("G�ste online"), guests.length)}
         ${detail(t("WLAN-Name"), info.ssid || t("Nicht gemeldet"))}
-        ${detail(t("Verschlüsselung"), info.encryption_mode || info.beacontype || t("Nicht gemeldet"))}
+        ${detail(t("Verschl�sselung"), info.encryption_mode || info.beacontype || t("Nicht gemeldet"))}
         ${detail(t("Frequenz"), info.frequency_band || t("Nicht gemeldet"))}
         ${detail(t("Restlaufzeit"), Number.isFinite(remaining) ? formatLease(remaining) : info.timeout_active ? t("Aktiv") : t("Ohne Zeitlimit"))}
       </div>
       ${qrHtml}
       ${clients ? `<div class="guest-client-list">${clients}</div>` : ""}
       <div class="guest-actions">
-        ${clients ? "" : `<span class="guest-empty"><ha-icon icon="mdi:wifi-off"></ha-icon>${t("Keine Gäste online")}</span>`}
-        <button class="guest-show" type="button"><ha-icon icon="mdi:filter-variant"></ha-icon>${t("Gäste in Tabelle anzeigen")}</button>
+        ${clients ? "" : `<span class="guest-empty"><ha-icon icon="mdi:wifi-off"></ha-icon>${t("Keine G�ste online")}</span>`}
+        <button class="guest-show" type="button"><ha-icon icon="mdi:filter-variant"></ha-icon>${t("G�ste in Tabelle anzeigen")}</button>
       </div>
     </section></div>`;
   }
@@ -1792,17 +1792,17 @@ class EngelsoftNodarionPanel extends HTMLElement {
     const order = ["scanner", "fritzbox", "adguard"];
     const duration = (value) => {
       const milliseconds = Number(value);
-      if (!Number.isFinite(milliseconds)) return "–";
+      if (!Number.isFinite(milliseconds)) return "-";
       return milliseconds < 1000
         ? `${Math.round(milliseconds)} ms`
         : `${(milliseconds / 1000).toFixed(1)} s`;
     };
     const checked = (value) => {
-      if (!value) return t("Noch nicht geprüft");
+      if (!value) return t("Noch nicht gepr�ft");
       const date = new Date(value);
       return Number.isNaN(date.getTime())
-        ? t("Noch nicht geprüft")
-        : t("Geprüft {0}", new Intl.DateTimeFormat(activeLocale(), {
+        ? t("Noch nicht gepr�ft")
+        : t("Gepr�ft {0}", new Intl.DateTimeFormat(activeLocale(), {
             hour: "2-digit", minute: "2-digit", second: "2-digit",
           }).format(date));
     };
@@ -1831,29 +1831,29 @@ class EngelsoftNodarionPanel extends HTMLElement {
             router.fritzos_version
               ? `FRITZ!OS ${router.fritzos_version}`
               : null,
-          ].filter(Boolean).join(" · ")
+          ].filter(Boolean).join(" � ")
         : "";
       const scanStats = key === "scanner" ? connection.scan_stats : null;
       const scanInfo = scanStats
         ? panelLocale === "de"
-          ? `${Number(scanStats.checked || 0)} geprüft · ${Number(scanStats.detected || 0)} erkannt · ${Number(scanStats.discovery || 0)} Discovery · ${Number(scanStats.priority || 0)} wichtig`
-          : `${Number(scanStats.checked || 0)} checked · ${Number(scanStats.detected || 0)} detected · ${Number(scanStats.discovery || 0)} discovery · ${Number(scanStats.priority || 0)} important`
+          ? `${Number(scanStats.checked || 0)} gepr�ft � ${Number(scanStats.detected || 0)} erkannt � ${Number(scanStats.discovery || 0)} Discovery � ${Number(scanStats.priority || 0)} wichtig`
+          : `${Number(scanStats.checked || 0)} checked � ${Number(scanStats.detected || 0)} detected � ${Number(scanStats.discovery || 0)} discovery � ${Number(scanStats.priority || 0)} important`
         : "";
       const recoveryActive = key === "scanner"
         && connection.scan_mode === "priority_recovery";
       const scannerMode = key === "scanner"
         ? recoveryActive
           ? panelLocale === "de"
-            ? t("Schnellprüfung aktiv · {0} wichtige offline · alle {1} Sek.", Number(connection.important_offline || 0), Number(connection.effective_interval_seconds || 15))
-            : `Fast recovery active · ${Number(connection.important_offline || 0)} important offline · every ${Number(connection.effective_interval_seconds || 15)} sec.`
+            ? t("Schnellpr�fung aktiv � {0} wichtige offline � alle {1} Sek.", Number(connection.important_offline || 0), Number(connection.effective_interval_seconds || 15))
+            : `Fast recovery active � ${Number(connection.important_offline || 0)} important offline � every ${Number(connection.effective_interval_seconds || 15)} sec.`
           : panelLocale === "de"
-            ? t("Normalbetrieb · alle {0} Sek.", Number(connection.effective_interval_seconds || connection.interval_seconds || 60))
-            : `Normal mode · every ${Number(connection.effective_interval_seconds || connection.interval_seconds || 60)} sec.`
+            ? t("Normalbetrieb � alle {0} Sek.", Number(connection.effective_interval_seconds || connection.interval_seconds || 60))
+            : `Normal mode � every ${Number(connection.effective_interval_seconds || connection.interval_seconds || 60)} sec.`
         : "";
       return `<article class="connection-card ${stateClass}">
         <i class="connection-dot"></i>
         <div><div class="connection-name">${esc(connection.label)}</div>${scannerMode ? `<span class="connection-device-info">${esc(scannerMode)}</span>` : ""}${deviceInfo ? `<span class="connection-device-info">${esc(deviceInfo)}</span>` : ""}${scanInfo ? `<span class="connection-device-info">${esc(scanInfo)}</span>` : ""}<div class="connection-state">${stateLabel}</div></div>
-        <div class="connection-time">${connection.configured ? duration(connection.duration_ms) : "–"}<span class="connection-checked">${connection.configured ? `${checked(connection.last_checked)} · ${interval(connection.interval_seconds)}` : t("In den Optionen deaktiviert")}</span></div>
+        <div class="connection-time">${connection.configured ? duration(connection.duration_ms) : "-"}<span class="connection-checked">${connection.configured ? `${checked(connection.last_checked)} � ${interval(connection.interval_seconds)}` : t("In den Optionen deaktiviert")}</span></div>
       </article>`;
     }).join("");
   }
@@ -1864,7 +1864,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
     const attr = entity.attributes;
     const key = attr.nodarion_key || `ip_${attr.ip_address}`;
     const functions = [
-      this._monitor.monitored.includes(key) ? "Favorit Favoriten überwacht monitored" : "",
+      this._monitor.monitored.includes(key) ? "Favorit Favoriten �berwacht monitored" : "",
       this._monitor.notifications.includes(key) ? "Glocke Offline-Meldung notify" : "",
       this._monitor.presence_devices.includes(key) ? "Anwesenheit presence" : "",
     ];
@@ -1883,19 +1883,19 @@ class EngelsoftNodarionPanel extends HTMLElement {
     const german = panelLocale === "de";
     const scanner = this._monitor.connection_status?.scanner;
     if (!scanner) {
-      return german ? "Scanstatus wird geladen …" : "Loading scan status…";
+      return german ? "Scanstatus wird geladen ." : "Loading scan status.";
     }
     if (!scanner.last_checked) {
       return german
-        ? "<strong>Erster Netzwerkscan läuft …</strong>Je nach Netzgröße kann das etwas dauern."
-        : "<strong>First network scan in progress…</strong>This can take a while, depending on the network size.";
+        ? "<strong>Erster Netzwerkscan l�uft .</strong>Je nach Netzgr��e kann das etwas dauern."
+        : "<strong>First network scan in progress.</strong>This can take a while, depending on the network size.";
     }
     const title = scanner.available
-      ? (german ? t("Keine Geräte gefunden") : "No devices found")
+      ? (german ? t("Keine Ger�te gefunden") : "No devices found")
       : (german ? "Netzwerkscan fehlgeschlagen" : "Network scan failed");
     const hint = german
-      ? t("Prüfe unter Einstellungen → Allgemein das überwachte IPv4-Netz und ob Home Assistant es erreichen kann. Warte anschließend auf den nächsten automatischen Scan.")
-      : "Check the monitored IPv4 network under Settings → General and make sure Home Assistant can reach it. Then select Scan now.";
+      ? t("Pr�fe unter Einstellungen  Allgemein das �berwachte IPv4-Netz und ob Home Assistant es erreichen kann. Warte anschlie�end auf den n�chsten automatischen Scan.")
+      : "Check the monitored IPv4 network under Settings  General and make sure Home Assistant can reach it. Then select Scan now.";
     return `<strong>${title}</strong>${hint}`;
   }
 
