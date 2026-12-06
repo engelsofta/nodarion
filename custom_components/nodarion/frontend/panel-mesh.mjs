@@ -5,12 +5,12 @@ const english = {
   "Mesh-Karte": "Mesh map",
   "Mesh-Knoten": "Mesh nodes",
   "Uplink nicht gemeldet": "Uplink not reported",
-  "WLAN-Geräte": "Wi-Fi devices",
+  "WLAN-Ger�te": "Wi-Fi devices",
   "Zuletzt gemeldete Topologie": "Last reported topology",
   "Keine Mesh-Knoten gemeldet": "No mesh nodes reported",
   "Warte auf FRITZ!Box-Topologiedaten.": "Waiting for FRITZ!Box topology data.",
   "FRITZ!Box-Verbindung in Nodarion einrichten.": "Set up the FRITZ!Box connection in Nodarion.",
-  "Ein Gerät für Verbindungsdetails auswählen.": "Select a device for connection details.",
+  "Ein Ger�t f�r Verbindungsdetails ausw�hlen.": "Select a device for connection details.",
   "Kein aktiver Mesh-Link gemeldet": "No active mesh link reported",
   "Weg zum Mesh-Master": "Path to the mesh master",
   "Mesh-Master": "Mesh master",
@@ -50,6 +50,8 @@ export const meshStyles = `
   .mesh-status.fresh { color: var(--mesh-strong); letter-spacing: .12em; }
   .mesh-status i, .mesh-device i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .mesh-scroll { overflow: auto; height: clamp(280px, 65vh, 860px); min-width: 0; }
+  .mesh-scroll.can-pan { cursor: grab; user-select: none; }
+  .mesh-scroll.is-panning, .mesh-scroll.is-panning .mesh-node { cursor: grabbing; }
   .mesh-canvas { position: relative; overflow: clip; }
   .mesh-heading small { margin-left: auto; color: var(--ns-muted); }
   .mesh-map .mesh-node:not(.client) { --node-size: 60px; z-index: 2; }
@@ -66,7 +68,7 @@ export const meshStyles = `
   }
   .mesh-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
   .mesh-lines line {
-    stroke: var(--mesh-unknown); stroke-width: 2; stroke-linecap: round;
+    stroke: var(--mesh-unknown); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke;
     stroke-dasharray: 4 6; transition: stroke .25s, opacity .25s, stroke-width .25s;
     animation: mesh-link-in .75s both;
   }
@@ -82,7 +84,7 @@ export const meshStyles = `
     position: absolute; z-index: 1; display: grid; justify-items: center;
     gap: 7px; width: 112px; padding: 0; border: 0; border-radius: 10px;
     background: transparent; color: #eaf0fc; font: inherit; cursor: pointer;
-    transform: translate(-50%, calc(-1 * var(--node-size) / 2));
+    transform-origin: 50% calc(var(--node-size) / 2); transform: translate(-50%, calc(-1 * var(--node-size) / 2)) scale(var(--node-compensation, 1));
     --node-size: 44px;
     animation: mesh-link-in .45s both;
   }
@@ -120,6 +122,28 @@ export const meshStyles = `
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 11px; line-height: 1.4;
   }
+  .mesh-node, .mesh-node.client { width: var(--node-size); }
+  .mesh-node .mesh-device {
+    border-radius: 11px; background: #254456; border-color: #6094a7;
+    box-shadow: none;
+  }
+  .mesh-node.master .mesh-device {
+    background: #534424; border-color: #c9a96f; box-shadow: none;
+  }
+  .mesh-node.client .mesh-device {
+    border-radius: 50%; background: #203d3b; color: #b0e5d7; border-color: #618f83;
+  }
+  .mesh-node.offline .mesh-device {
+    background: #33404b; color: #bec7d4; border-color: #7e8996;
+  }
+  .mesh-node strong {
+    position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+    width: max-content; max-width: 124px; padding: 2px 4px; background: #181d25e8;
+  }
+  .mesh-node.label-left strong { left: auto; right: calc(100% + 8px); }
+  .mesh-node:hover, .mesh-node:focus-visible, .mesh-node[aria-pressed="true"] { z-index: 2; }
+  .mesh-node { cursor: grab; touch-action: none; }
+
   .mesh-map .leaving { pointer-events: none; animation: mesh-link-out .4s both; }
   .mesh-legend { padding: 13px 0; color: #d3def1; font-size: 12px; }
   .mesh-legend span::before {
@@ -241,7 +265,7 @@ export class NodarionMeshMap {
       <section class="mesh-map">
         <div class="mesh-heading">
           <div><h2>${t("Mesh-Karte")}</h2><p class="mesh-count"></p></div>
-          <div class="mesh-search"><input type="search" aria-label="${panelLocale === "de" ? "Geräte suchen" : "Search devices"}" placeholder="${panelLocale === "de" ? "Geräte suchen …" : "Search devices …"}"><output aria-live="polite"></output></div>
+          <div class="mesh-search"><input type="search" aria-label="${panelLocale === "de" ? "Ger�te suchen" : "Search devices"}" placeholder="${panelLocale === "de" ? "Ger�te suchen ." : "Search devices ."}"><output aria-live="polite"></output></div>
           <small>${panelLocale === "de" ? "Strg + Mausrad zum Zoomen" : "Ctrl + scroll to zoom"}</small>
           <span class="mesh-status"><i></i><span></span></span>
         </div>
@@ -282,6 +306,7 @@ export class NodarionMeshMap {
     this.search.addEventListener("input", () => this.markSearchResults());
     this.svg = container.querySelector("svg");
     this.zoom = 1;
+    this.manualPositions = new Map();
     this.viewport = container.querySelector(".mesh-scroll");
     this.resizeObserver = new ResizeObserver(() => this.fitGraph());
     this.resizeObserver.observe(this.viewport);
@@ -298,12 +323,77 @@ export class NodarionMeshMap {
       const after = this.stage.getBoundingClientRect();
       this.viewport.scrollBy(after.left + x * after.width - event.clientX, after.top + y * after.height - event.clientY);
     }, { passive: false });
+    this.enableMousePan();
     this.stage.addEventListener("click", (event) => {
       const button = event.target.closest(".mesh-node");
       if (!button) return;
       this.selected = this.selected === button.dataset.node ? null : button.dataset.node;
       this.renderSelection();
     });
+  }
+
+  enableMousePan() {
+    const viewport = this.viewport;
+    let press = null;
+    let dragged = false;
+    viewport.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      dragged = false;
+      const node = event.target.closest(".mesh-node");
+      if (!node && (!viewport.classList.contains("can-pan") || event.target === viewport)) return;
+      const offset = this.manualPositions.get(node?.dataset.node) ?? { x: 0, y: 0 };
+      press = {
+        id: event.pointerId, node: node?.dataset.node, offset,
+        nodeBounds: node?.getBoundingClientRect(),
+        x: event.clientX,
+        y: event.clientY,
+        left: viewport.scrollLeft,
+        top: viewport.scrollTop,
+      };
+    });
+    viewport.addEventListener("pointermove", (event) => {
+      if (press?.id !== event.pointerId || !(event.buttons & 1)) return;
+      const dx = event.clientX - press.x;
+      const dy = event.clientY - press.y;
+      if (!dragged) {
+        if (Math.hypot(dx, dy) < 5) return;
+        dragged = true;
+        viewport.setPointerCapture(event.pointerId);
+        viewport.classList.add("is-panning");
+      }
+      if (press.node && this.positions.has(press.node)) {
+        const bounds = this.stage.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        const visible = viewport.getBoundingClientRect();
+        const node = press.nodeBounds;
+        const clampedX = Math.max(visible.left - node.left, Math.min(visible.right - node.right, dx));
+        const clampedY = Math.max(visible.top - node.top, Math.min(visible.bottom - node.bottom, dy));
+        this.manualPositions.set(press.node, {
+          x: press.offset.x + 100 * clampedX / bounds.width,
+          y: press.offset.y + 100 * clampedY / bounds.height,
+        });
+        this.moveGraph(this.topology.links, true);
+        return;
+      }
+      viewport.scrollLeft = press.left - dx;
+      viewport.scrollTop = press.top - dy;
+    });
+    const end = (event) => {
+      if (press?.id !== event.pointerId) return;
+      press = null;
+      viewport.classList.remove("is-panning");
+    };
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      viewport.addEventListener(type, end);
+    }
+    viewport.addEventListener("pointerleave", (event) => {
+      if (!dragged) end(event);
+    });
+    viewport.addEventListener("click", (event) => {
+      if (dragged && event.detail && event.pointerType === "mouse") {
+        event.stopPropagation();
+      }
+    }, true);
   }
 
   update(topology, connection) {
@@ -315,7 +405,7 @@ export class NodarionMeshMap {
     this.topology = { nodes, links };
     const wifiCount = nodes.filter((node) => node.client).length;
     this.container.querySelector(".mesh-count").textContent =
-      `${nodes.length - wifiCount} ${t("Mesh-Knoten")} · ${wifiCount} ${t("WLAN-Geräte")}`;
+      `${nodes.length - wifiCount} ${t("Mesh-Knoten")} � ${wifiCount} ${t("WLAN-Ger�te")}`;
     const status = this.container.querySelector(".mesh-status");
     status.classList.toggle("fresh", topology?.fresh === true);
     status.lastElementChild.textContent = topology?.fresh ? "LIVE" : t("Zuletzt gemeldete Topologie");
@@ -336,6 +426,7 @@ export class NodarionMeshMap {
       this.removeWithFade(button);
       this.nodes.delete(id);
       this.positions.delete(id);
+      this.manualPositions.delete(id);
     }
     const bands = new Map();
     for (const link of links) {
@@ -356,6 +447,9 @@ export class NodarionMeshMap {
       x: CENTER + point.x * (wifiCount ? 30 : 34) / rings,
       y: CENTER + point.y * (wifiCount ? 28 : 30) / rings,
     });
+    for (const [id, point] of this.positions) {
+      this.nodes.get(id)?.classList.toggle("label-left", point.x > 0);
+    }
     this.updateLinks(links);
     this.moveGraph(links);
     this.fitGraph();
@@ -365,22 +459,26 @@ export class NodarionMeshMap {
   fitGraph() {
     const viewport = this.viewport;
     if (!this.coordinates || !viewport.clientWidth || !this.positions.size) return;
-    const points = [...this.positions.values()].map(this.coordinates);
+    const points = [...this.positions].map(([id, point]) => this.graphPoint(id, point));
     const xs = points.map(({ x }) => x * this.stage.offsetWidth / 100);
     const ys = points.map(({ y }) => y * this.stage.offsetHeight / 100);
-    const left = Math.min(...xs) - 82;
+    const left = Math.min(...xs) - 155;
     const top = Math.min(...ys) - 46;
-    const width = Math.max(...xs) + 82 - left;
+    const width = Math.max(...xs) + 155 - left;
     const height = Math.max(...ys) + 72 - top;
     const scale = Math.min(1, viewport.clientWidth / width, viewport.clientHeight / height) * this.zoom;
+    this.stage.style.setProperty("--node-compensation", 1 / scale);
     const canvas = this.stage.parentElement;
     const w = this.zoom === 1 ? viewport.clientWidth : Math.max(viewport.clientWidth, Math.ceil(width * scale));
     const h = this.zoom === 1 ? viewport.clientHeight : Math.max(viewport.clientHeight, Math.ceil(height * scale));
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+    viewport.classList.toggle("can-pan", this.zoom > 1 &&
+      (w > viewport.clientWidth || h > viewport.clientHeight));
     const x = (w - width * scale) / 2 - left * scale;
     const y = (h - height * scale) / 2 - top * scale;
     this.stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    this.placeLabels();
   }
 
   positionClients(nodes, links) {
@@ -460,6 +558,8 @@ export class NodarionMeshMap {
         if (separation > 0) scale = Math.max(scale, 1 / separation);
       }
     }
+    // Keep near-collisions from shrinking the entire fitted overview.
+    scale = Math.min(scale, 1.5);
     this.stage.style.setProperty("--stage-width", `${clients.size ? Math.ceil(width * scale) : 310}px`);
     this.stage.style.setProperty("--stage-height", `${clients.size ? Math.ceil(height * scale) : 300}px`);
   }
@@ -495,7 +595,7 @@ export class NodarionMeshMap {
     const online = node.online ? t("Online") : t("Offline");
     button.classList.toggle("offline", !node.online);
     button.lastElementChild.textContent = node.name;
-    button.title = [node.name, online, band].filter(Boolean).join(" · ");
+    button.title = [node.name, online, band].filter(Boolean).join(" � ");
     button.setAttribute("aria-label", button.title);
   }
 
@@ -525,10 +625,46 @@ export class NodarionMeshMap {
     }
   }
 
-  moveGraph(links) {
+  graphPoint(id, point) {
+    const { x, y } = this.coordinates(point);
+    const offset = this.manualPositions.get(id);
+    return offset ? { x: x + offset.x, y: y + offset.y } : { x, y };
+  }
+
+  placeLabels() {
+    const nodes = [...this.nodes.values()];
+    const occupied = nodes.map((node) => node.getBoundingClientRect());
+    for (const [index, node] of nodes.entries()) {
+      const label = node.lastElementChild;
+      const anchor = occupied[index];
+      const { width, height } = label.getBoundingClientRect();
+      let placement = null;
+      const direction = node.classList.contains("label-left") ? -1 : 1;
+      for (const dy of [0, -22, 22, -44, 44, -66, 66]) {
+        for (const side of [direction, -direction]) {
+          const left = side > 0 ? anchor.right + 8 : anchor.left - width - 8;
+          const top = anchor.top + (anchor.height - height) / 2 + dy;
+          const rect = { left, top, right: left + width, bottom: top + height };
+          if (occupied.some((other) => rect.left < other.right + 3 && rect.right > other.left - 3
+            && rect.top < other.bottom + 3 && rect.bottom > other.top - 3)) continue;
+          placement = { rect, side, dy };
+          break;
+        }
+        if (placement) break;
+      }
+      label.style.visibility = placement ? "" : "hidden";
+      if (!placement) continue;
+      label.style.left = placement.side > 0 ? "calc(100% + 8px)" : "auto";
+      label.style.right = placement.side < 0 ? "calc(100% + 8px)" : "auto";
+      label.style.top = `calc(50% + ${placement.dy}px)`;
+      occupied.push(placement.rect);
+    }
+  }
+
+  moveGraph(links, immediate = false) {
     cancelAnimationFrame(this.frame);
     const start = this.drawnPositions ?? new Map();
-    const end = new Map([...this.positions].map(([id, point]) => [id, this.coordinates(point)]));
+    const end = new Map([...this.positions].map(([id, point]) => [id, this.graphPoint(id, point)]));
     const edges = links.map((link) => [link, this.lines.get(linkKey(link))]);
     const started = performance.now();
     const draw = (time) => {
@@ -553,10 +689,11 @@ export class NodarionMeshMap {
         line.setAttribute("y2", `${target.y}%`);
       }
       if (progress < 1 && this.stage.isConnected) this.frame = requestAnimationFrame(draw);
+      else this.placeLabels();
     };
     const moving = [...end].some(([id, point]) =>
       start.has(id) && (start.get(id).x !== point.x || start.get(id).y !== point.y));
-    draw(moving && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    draw(!immediate && moving && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? started : started + 460);
   }
 
@@ -622,7 +759,7 @@ export class NodarionMeshMap {
     }
     const details = this.container.querySelector(".mesh-details");
     if (!node) {
-      details.textContent = t("Ein Gerät für Verbindungsdetails auswählen.");
+      details.textContent = t("Ein Ger�t f�r Verbindungsdetails ausw�hlen.");
       return;
     }
     const neighbors = links.filter(({ source, target }) => source === node.id || target === node.id);
@@ -631,16 +768,16 @@ export class NodarionMeshMap {
       ${hasMasterPath ? `<small>${t("Weg zum Mesh-Master")}</small>` : ""}
       <ul>${neighbors.length ? neighbors.map((link) => {
         const neighbor = nodes.find(({ id }) => id === (node.id === link.source ? link.target : link.source));
-        const signal = Number.isFinite(link.signal) ? ` · ${link.signal} dBm` : "";
+        const signal = Number.isFinite(link.signal) ? ` � ${link.signal} dBm` : "";
         const medium = link.unreported ? t("Uplink nicht gemeldet") : link.medium || t("Verbindungstyp unbekannt");
         const rates = Object.entries(link.radios ?? {}).map(([band, sent]) => {
           const fields = [band];
-          for (const [arrow, id] of [["↑", node.id], ["↓", neighbor?.id]]) {
+          for (const [arrow, id] of [["", node.id], ["", neighbor?.id]]) {
             if (Number.isFinite(sent[id])) fields.push(`${arrow} ${sent[id].toLocaleString(panelLocale)} Mbit/s`);
           }
-          return fields.filter(Boolean).join(" · ");
+          return fields.filter(Boolean).join(" � ");
         }).filter(Boolean).join(" / ");
-        return `<li><span>${link.unreported ? "" : esc(neighbor?.name)}</span><small>${esc(medium)}${rates ? " · " + esc(rates) : ""}${signal}</small></li>`;
+        return `<li><span>${link.unreported ? "" : esc(neighbor?.name)}</span><small>${esc(medium)}${rates ? " � " + esc(rates) : ""}${signal}</small></li>`;
       }).join("") : `<li>${t("Kein aktiver Mesh-Link gemeldet")}</li>`}</ul>`;
   }
 }

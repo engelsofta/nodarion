@@ -1,29 +1,37 @@
 # Changelog
 
-## 1.32.1 – 📡 Plot twist: the router lives here.
+## 1.32.2 - Mesh map interaction
+
+*Drag the router. No Ethernet cables were harmed.*
+
+- Drag mesh nodes and Wi-Fi clients to rearrange the map. Their connection lines follow, and manual positions survive live updates while the view stays open.
+- Device labels try alternate positions to avoid overlap. In crowded areas, the full name is still available in the tooltip.
+- Zoom changes the spacing between devices while labels and icons keep a consistent size.
+
+## 1.32.1 - ?? Plot twist: the router lives here.
 
 - Recognized routers and mesh nodes no longer trigger unknown-device alerts. Existing false alerts clear on the next scan.
 - Acknowledged unknown-device alerts stay dismissed while the same device remains online.
 
-## 1.32.0 – Live FRITZ!Mesh map
+## 1.32.0 - Live FRITZ!Mesh map
 
 *Who needs a family tree when your toaster has a mesh map?*
 
 - Explore FRITZ!Mesh access points and their connected Wi-Fi devices in a live map. Follow a device as it roams, or select a repeater to see its clients.
-- Line patterns identify radio bands. Colors show signal quality. Select a connection’s endpoint to see the transmit and receive rates reported by the FRITZ!Box.
+- Line patterns identify radio bands. Colors show signal quality. Select a connection's endpoint to see the transmit and receive rates reported by the FRITZ!Box.
 - Search for devices, combine legend filters, and zoom with Ctrl + mouse wheel. The overview fits the available space automatically.
 - Fixed #23. After a full Home Assistant restart, Nodarion restores its saved inventory immediately and waits 45 seconds after startup before its first automatic checks. A transient initial DNS status failure gets one retry after 15 seconds. Reloading the integration while Home Assistant is running starts the refresh immediately.
 
-## 1.30.4 — DNS called. It wants its extra column back. 🛡️
+## 1.30.4 - DNS called. It wants its extra column back. ???
 
 - **DNS results:** The shield and reason now share one column, immediately after the timestamp. Safe Search gets an orange shield, distinct from red blocklist results.
 - **Client details:** The client IP appears once. Clicking the hostname still filters the live log.
 - **DNS sources:** Cache, filters, local answers, and upstream servers use subtle text colors in place of badges.
 - **Chart:** The live log remembers whether the hourly chart was shown or hidden in your browser.
 
-Integration **1.30.4** · Frontend **1.30.14**
+Integration **1.30.4** � Frontend **1.30.14**
 
-## 1.30.3 — Less clutter. More packets. 📡
+## 1.30.3 - Less clutter. More packets. ??
 
 - **Settings:** Five sections share consistent controls and spacing. Network and device settings are now together, with maintenance actions below. The save area shows pending changes or confirms that DNS changes apply immediately.
 - **AI analysis:** A score ring and four illustrated report cards make the results easier to scan. The analysis icon pulses while a report is running and respects reduced-motion preferences.
@@ -31,26 +39,26 @@ Integration **1.30.4** · Frontend **1.30.14**
 - **Device table:** On desktop, the table uses the available height down to the bottom of the viewport and scrolls internally.
 - **Navigation:** Inactive sidebar icons keep their category colors on transparent backgrounds.
 
-Integration **1.30.3** · Frontend **1.30.7**
+Integration **1.30.3** � Frontend **1.30.7**
 
-## 1.30.2 — Less menu hopping. More network watching. 🎛️
+## 1.30.2 - Less menu hopping. More network watching. ???
 
 - **AI analysis:** Score, summary and recent ratings share a compact overview. Report details adapt to the available width, and the prompt can still be opened when available.
 - **Settings:** All six sections are available from the sidebar gear. The top menu uses subtle gold dividers and keeps the Save button in place even while viewing DNS settings. DNS switches and domain rules still apply directly. The AI privacy selector is always visible, including when daily analysis is off.
 - **Dashboard:** Each overview card has a distinct corner tint that matches its inactive navigation icon. The logo and wordmark are hidden on mobile to make room for the controls.
 - **Background:** Short views fill the visible screen so the background image reaches the bottom.
 
-Integration **1.30.2** · Frontend **1.30.5**
+Integration **1.30.2** � Frontend **1.30.5**
 
-## 1.30.1 — Going up! 🛗
+## 1.30.1 - Going up! ??
 
-- On mobile, Nodarion’s navigation moves to the top and the hamburger button is removed. The Home Assistant menu still opens with a swipe from the left edge.
+- On mobile, Nodarion's navigation moves to the top and the hamburger button is removed. The Home Assistant menu still opens with a swipe from the left edge.
 - Online and Offline appear as aligned status badges beside the device details button.
 - Reduced the space between the header and overview cards.
 
-Integration **1.30.1** · Frontend **1.30.4**
+Integration **1.30.1** � Frontend **1.30.4**
 
-## 1.30.0 — Less scroll. More patrol. 🧭
+## 1.30.0 - Less scroll. More patrol. ??
 
 *Even the tabs know their way around now.*
 
@@ -61,17 +69,17 @@ Integration **1.30.1** · Frontend **1.30.4**
 - **Cleanup:** Removed the GitHub buttons, manual scan button and version text from the header, plus the old mesh topology view and handover demo. Scheduled scans and mesh details in the device table remain available.
 - **Frontend:** Split views, styles, formatting and translations into separate modules. Interface labels are translated as they render.
 
-Integration **1.30.0** · Frontend **1.30.3**
+Integration **1.30.0** � Frontend **1.30.3**
 
-## 1.30.0-beta.2 — The tabs took the side door. 🧭
+## 1.30.0-beta.2 - The tabs took the side door. ??
 
 - Devices, Events, DNS, Analysis, Monitoring and General Settings now share a compact icon rail on the left.
 - Overview cards align their values and labels. Guest network status and guest count sit beside Online, Offline and New, and open guest controls when clicked.
 - Removed the manual scan button and version text from the header. Scheduled scans continue as configured.
 
-Integration **1.30.0-beta.2** · Frontend **1.30.2**
+Integration **1.30.0-beta.2** � Frontend **1.30.2**
 
-## 1.30.0-beta.1 — Less Scroll, More Control. 🧭
+## 1.30.0-beta.1 - Less Scroll, More Control. ??
 
 *The cards went on a diet. The buttons got a map.*
 
@@ -86,9 +94,9 @@ Integration **1.30.0-beta.2** · Frontend **1.30.2**
 - Removed the unused standalone mesh topology, the handover demo and the old navigation and toolbar styles. Mesh access points and connection details still appear in the device table.
 - Consolidated the overview card surfaces and split the frontend into modules for views, styles, formatting and translations. English interface labels are translated as they render, without scanning and rewriting the page afterward.
 
-Integration **1.30.0-beta.1** · Frontend **1.30.1**
+Integration **1.30.0-beta.1** � Frontend **1.30.1**
 
-## 1.29.0 — Pi-hole joins the party. Ads weren't invited. 🕳️🛡️
+## 1.29.0 - Pi-hole joins the party. Ads weren't invited. ??????
 
 Pi-hole 6 joins AdGuard Home as a supported DNS provider. Pick your DNS bouncer; Nodarion brings the guest list, device insights and controls together in Home Assistant.
 
@@ -109,17 +117,17 @@ Pi-hole 6 joins AdGuard Home as a supported DNS provider. Pick your DNS bouncer;
 - New Pi-hole feature banner and setup guidance in both English and German READMEs.
 
 ### Setup and compatibility
-Choose **Pi-hole 6** under **Nodarion → Configure → DNS provider**. Enter the host, actual web/API port and an application password; leave the username empty. Pi-hole must identify individual clients for per-device statistics.
+Choose **Pi-hole 6** under **Nodarion  Configure  DNS provider**. Enter the host, actual web/API port and an application password; leave the username empty. Pi-hole must identify individual clients for per-device statistics.
 
 One DNS provider is active at a time. Pi-hole 5 is not supported. Client-specific rules, regex rules, lists, rewrites, logging and privacy remain managed in Pi-hole. Nodarion's exact-domain block action removes an existing exact allow rule for that domain; other Pi-hole policies can still influence the DNS response.
 
 ### Validation
 The underlying implementation passed **123 Python tests**, **10 frontend tests**, desktop/mobile browser checks, HACS and Hassfest. API behavior was exercised against an isolated official **Pi-hole 2026.10.1** container using synthetic DNS queries, including application-password login, session recovery, protection controls and domain CRUD. This does not establish behavior on every Home Assistant or Pi-hole installation.
 
-Integration **1.29.0** · Frontend **1.30.0**
+Integration **1.29.0** � Frontend **1.30.0**
 
 
-## 1.29.0-beta.1 — Two DNS bouncers. One guest list. 🕳️🛡️
+## 1.29.0-beta.1 - Two DNS bouncers. One guest list. ??????
 
 Pi-hole 6 joins AdGuard Home as an optional DNS provider. Same Nodarion dashboard, a second DNS bouncer at the door.
 
@@ -134,12 +142,12 @@ Pi-hole 6 joins AdGuard Home as an optional DNS provider. Same Nodarion dashboar
 
 Validation: disposable official Pi-hole 2026.10.1 container, synthetic DNS queries, application-password login, session renewal, protection toggle, domain CRUD and per-client aggregation. This beta still needs feedback from real Home Assistant installations.
 
-Integration **1.29.0-beta.1** · Frontend **1.30.0**
+Integration **1.29.0-beta.1** � Frontend **1.30.0**
 
 
-## 1.28.0 — The radar got a glow-up. The filters got the broom. 🧹
+## 1.28.0 - The radar got a glow-up. The filters got the broom. ??
 
-> The radar got a glow-up. The filters got the broom. 🧹
+> The radar got a glow-up. The filters got the broom. ??
 
 ### Easier setup
 - Added a Marketplace quick start to the English and German guides.
@@ -152,41 +160,41 @@ Integration **1.29.0-beta.1** · Frontend **1.30.0**
 ### Fixes
 - Declared the Home Assistant network dependency so subnet suggestions work during setup.
 - Column labels and filters now stay together when scrolling Events on desktop, with an opaque header that keeps rows from showing through.
-- Clearing a device filter with × now clears its dashboard highlight immediately. Resetting all filters clears all highlights.
+- Clearing a device filter with � now clears its dashboard highlight immediately. Resetting all filters clears all highlights.
 
-Integration **1.28.0** · Frontend **1.29.33**
+Integration **1.28.0** � Frontend **1.29.33**
 
-## 1.28.0-beta.3 — 🧹 Clingy filters? Swept away.
+## 1.28.0-beta.3 - ?? Clingy filters? Swept away.
 
-- **Device filters:** Clearing a filter with its × or resetting all filters now clears the matching dashboard highlights immediately. Any remaining active filters stay highlighted.
+- **Device filters:** Clearing a filter with its � or resetting all filters now clears the matching dashboard highlights immediately. Any remaining active filters stay highlighted.
 - **Events:** Column labels and filters now scroll as one sticky header on desktop. Event rows no longer show through the header.
 
-Integration **1.28.0-beta.3** · Frontend **1.29.33**
+Integration **1.28.0-beta.3** � Frontend **1.29.33**
 
-## 1.28.0-beta.2 — Network dependency fix
+## 1.28.0-beta.2 - Network dependency fix
 
 - Declared Home Assistant's `network` component as a dependency for the IPv4 subnet suggestion during initial setup.
 
-Integration **1.28.0-beta.2** · Frontend **1.29.32**
+Integration **1.28.0-beta.2** � Frontend **1.29.32**
 
-## 1.28.0-beta.1 — Marketplace quick start and a new look
+## 1.28.0-beta.1 - Marketplace quick start and a new look
 
 - Added a Home Assistant Marketplace quick start to the English and German READMEs.
 - Setup suggests an IPv4 subnet when Home Assistant identifies a single eligible network. FRITZ!Box and AdGuard Home remain optional.
 - The first scan runs in the background. The device list shows when the scan is running, found no devices or failed, with a hint on what to check.
 - Introduced a gold radar icon inspired by Engelsoft Home, matching light and dark GitHub wordmarks, and a matching icon in the Nodarion panel.
 
-Integration **1.28.0-beta.1** · Frontend **1.29.32**
+Integration **1.28.0-beta.1** � Frontend **1.29.32**
 
-## 1.27.19 — Tiny button. Big GUI energy. ↗️
+## 1.27.19 - Tiny button. Big GUI energy. ??
 
 > Your device links stopped doing squats. The table can finally sit still.
 
-Device web interfaces now use one compact **GUI ↗** action beside the IP address, keeping participant rows tidy without reserving empty space underneath.
+Device web interfaces now use one compact **GUI ?** action beside the IP address, keeping participant rows tidy without reserving empty space underneath.
 
 ## One button, fewer gymnastics
 
-- Show **GUI ↗** inline next to the IP address only when a reachable web interface has been detected.
+- Show **GUI ?** inline next to the IP address only when a reachable web interface has been detected.
 - Open a single detected endpoint directly in a new tab.
 - When several endpoints are available, show a compact selection of HTTP/HTTPS addresses and optional ports in a popover.
 - Keep the selection above the table instead of expanding the row or clipping it inside the scroll area.
@@ -200,11 +208,11 @@ Device web interfaces now use one compact **GUI ↗** action beside the IP addre
 - Dark/light and 390px mobile previews checked with example data.
 - Version consistency, syntax and HACS archive structure verified.
 
-Integration: **1.27.19** · Frontend: **1.29.31**.
+Integration: **1.27.19** � Frontend: **1.29.31**.
 
 Update through HACS, restart Home Assistant, then reload Nodarion. Use a hard browser refresh if the previous interface is still cached.
 
-## 1.27.17 — Less nagging. More caching. 💤
+## 1.27.17 - Less nagging. More caching. ??
 
 > Your devices get a daily check-up, not a clingy roommate.
 
@@ -234,11 +242,11 @@ Web-interface discovery now runs independently of the GUI, remembers its results
 
 **Trade-off:** if a device stays online but its web server is switched off, its link can remain visible until the next daily check. Use **Scan now** to recheck sooner.
 
-Integration: **1.27.17** · Frontend: **1.29.29**.
+Integration: **1.27.17** � Frontend: **1.29.29**.
 
 Update through HACS, restart Home Assistant to load the backend changes, then reload the Nodarion page.
 
-## 1.27.15 — Champagne, not highlighter. 🥂
+## 1.27.15 - Champagne, not highlighter. ??
 
 > Your dashboard hired an interior designer. The neon yellow did not survive probation.
 
@@ -274,11 +282,11 @@ Nodarion now shares the warm room backdrop and glass styling of the other Engels
 - Desktop dark/light and mobile previews checked with example data, including a 2538px-wide layout and a 390px phone viewport.
 - HACS ZIP structure, bundled backgrounds and version consistency verified.
 
-Integration: **1.27.15** · Frontend: **1.29.27**.
+Integration: **1.27.15** � Frontend: **1.29.27**.
 
 Update through HACS, restart Home Assistant, then reload Nodarion. If previous styles remain cached, perform a hard browser refresh.
 
-## 1.27.7 — Less bulk. More control. ✂️
+## 1.27.7 - Less bulk. More control. ??
 
 > Your dashboard went on a diet. Your network hired a bouncer.
 
@@ -291,7 +299,7 @@ This release gives Nodarion a lighter overview and adds direct controls for supp
 - Frameless settings icons, shorter separators and a simple guest-network status line.
 - Coordinated dark, light and mobile layouts with visible keyboard focus and reduced-motion support.
 
-## Internet access: you are on the list… or you are not
+## Internet access: you are on the list. or you are not
 
 - Block or release internet access directly from the participant table for supported FRITZ!Box LAN clients.
 - Manual blocks survive learning mode and restarts, and follow a known MAC address across IP changes. With no known MAC, the block initially applies to the IP address.
@@ -321,11 +329,11 @@ This release gives Nodarion a lighter overview and adds direct controls for supp
 - Corrected HTTP discovery tested against a local FRITZ!Box. Physical guest-WLAN and WAN write operations were tested with simulated router responses, not live device writes.
 - HACS archive structure and Python/JavaScript syntax checked.
 
-Integration: **1.27.7** · Frontend: **1.29.19**.
+Integration: **1.27.7** � Frontend: **1.29.19**.
 
 Update through HACS, restart Home Assistant to load the backend changes, then reload the Nodarion page. If old styling remains, perform a hard browser refresh.
 
-## 1.27.0 — Less spaghetti. More confetti. 🍝🎉
+## 1.27.0 - Less spaghetti. More confetti. ????
 
 > Five tidy setup sections. Zero pasta-related incidents.
 
@@ -339,7 +347,7 @@ This release replaces the long Home Assistant configuration form with five focus
 - Keep additional network/VLAN management and existing monitoring behavior in the panel.
 - Include updated English/German instructions, the community demo, and visible Ko-fi support links.
 
-Integration: `1.27.0` · Frontend: `1.29.12` (unchanged).
+Integration: `1.27.0` � Frontend: `1.29.12` (unchanged).
 
 Validation: 83 Python regression tests passed. Installed Home Assistant dialog rendering and real-device behavior remain unverified.
 
@@ -347,7 +355,7 @@ Validation: 83 Python regression tests passed. Installed Home Assistant dialog r
 
 ---
 
-## 1.27.0-beta.1 — Setup without the spaghetti 🍝
+## 1.27.0-beta.1 - Setup without the spaghetti ??
 
 > Your network can be spaghetti. Your setup shouldn't be.
 
@@ -361,7 +369,7 @@ This prerelease replaces the long Home Assistant configuration form with five fo
 - Keep additional network/VLAN management and existing monitoring behavior in the panel.
 - Include updated English/German instructions, the community demo, and visible Ko-fi support links.
 
-Integration: `1.27.0-beta.1` · Frontend: `1.29.12` (unchanged).
+Integration: `1.27.0-beta.1` � Frontend: `1.29.12` (unchanged).
 
 Validation: 83 Python regression tests passed. Installed Home Assistant dialog rendering and real-device behavior remain unverified.
 
@@ -369,18 +377,18 @@ Validation: 83 Python regression tests passed. Installed Home Assistant dialog r
 
 ---
 
-## 1.26.1 — Screenshots back in view
+## 1.26.1 - Screenshots back in view
 
 - Embed the device overview and AdGuard DNS screenshots using the same direct Markdown image syntax as the AI analysis screenshot.
 - Include the corrected English and German READMEs in this release so HACS can display the updated documentation for the installed version.
 
-Integration: `1.26.1` · Frontend: `1.29.12` (unchanged).
+Integration: `1.26.1` � Frontend: `1.29.12` (unchanged).
 
 Validation: README image syntax and release version consistency checked. Live HACS rendering remains unverified.
 
 ---
 
-## 1.26.0 — 👓 Now you see me
+## 1.26.0 - ?? Now you see me
 
 > Less squinting. More networking.
 
@@ -392,17 +400,17 @@ Validation: README image syntax and release version consistency checked. Live HA
 
 Validation: 71 Python tests, JavaScript tests, and frontend syntax checks passed. Alert action text contrast is 7.53:1 normally and 9.68:1 on hover. Live Home Assistant rendering remains unverified.
 
-Integration: `1.26.0` · Frontend: `1.29.12`.
+Integration: `1.26.0` � Frontend: `1.29.12`.
 
 Restart Home Assistant and refresh the browser after updating.
 
 ---
 
-## 1.25.3 — 🕵️ Same MAC, different caps
+## 1.25.3 - ??? Same MAC, different caps
 
 > Caps Lock is not a new device.
 
-- Fix false “different MAC address” alerts after updating: identity warnings now compare normalized addresses instead of raw text. Lowercase and uppercase readings of the same MAC no longer trigger a device-change warning.
+- Fix false "different MAC address" alerts after updating: identity warnings now compare normalized addresses instead of raw text. Lowercase and uppercase readings of the same MAC no longer trigger a device-change warning.
 - Ignore separator and surrounding-whitespace differences, missing addresses, and all-zero placeholders in identity warnings.
 - Preserve detection of real changes between valid MAC addresses and the existing internet-approval protection.
 - Include the anonymized light/dark design comparison in the German and English documentation.
@@ -411,31 +419,31 @@ Existing log entries are retained; this fix prevents new formatting-related fals
 
 Validation: 71 Python tests passed, including MAC case, separator, whitespace, placeholder, and real-change checks. JavaScript tests and frontend syntax checks passed. Live Home Assistant and physical-device validation remain unverified.
 
-Integration: `1.25.3` · Frontend: `1.29.11` (unchanged).
+Integration: `1.25.3` � Frontend: `1.29.11` (unchanged).
 
 Restart Home Assistant after updating.
 
 ---
 
-## 1.25.2 — Zero MAC, zero panic
+## 1.25.2 - Zero MAC, zero panic
 
 > Your MAC can play hide-and-seek. Your save button shouldn't.
 
 - Treat zero MAC addresses as unknown instead of revoking an existing internet approval when the real address first appears.
 - Preserve the last valid MAC through repeated missing or zero readings. Confirmed changes between real MAC addresses still require renewed approval; unapproved devices stay blocked.
 - Save settings without waiting for network discovery. Reconfigure scanners only when the saved network segments actually change, and run the required scan in the background.
-- Add a matching desktop “Report an issue on GitHub” button beside the star invitation, with German and English labels.
+- Add a matching desktop "Report an issue on GitHub" button beside the star invitation, with German and English labels.
 - Synchronize integration version and frontend cache versions.
 
 Validation: 69 Python tests passed, including repeated zero-MAC observations and a pending background scan; JavaScript tests and syntax checks passed. Live Home Assistant and physical-device validation remain unverified.
 
-Integration: `1.25.2` · Frontend: `1.29.11`.
+Integration: `1.25.2` � Frontend: `1.29.11`.
 
 Restart Home Assistant and refresh the browser after updating.
 
 ---
 
-## 1.25.1 — Unpin the Fritz, keep the bits
+## 1.25.1 - Unpin the Fritz, keep the bits
 
 > A little freedom for Fritz. A little less drama for Hassfest.
 
@@ -445,13 +453,13 @@ Restart Home Assistant and refresh the browser after updating.
 
 Validation: 64 Python tests, JavaScript tests and frontend syntax checks passed. Live Home Assistant rendering was not tested.
 
-Integration: `1.25.1` · Frontend: `1.29.10`.
+Integration: `1.25.1` � Frontend: `1.29.10`.
 
 Restart Home Assistant and refresh the browser after updating.
 
 ---
 
-## 1.25.0 — Less scrolling, more stars
+## 1.25.0 - Less scrolling, more stars
 
 > Your thumb gets a holiday. Your network stays on duty.
 
@@ -488,7 +496,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.5 — One version, everywhere
+## 1.24.5 - One version, everywhere
 
 > What you install is now exactly what Nodarion shows.
 
@@ -507,7 +515,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.4 — Right API, right entry
+## 1.24.4 - Right API, right entry
 
 > The modern lookup now has the full address: identifier plus config entry.
 
@@ -525,7 +533,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.3 — Future-proof, warning-proof
+## 1.24.3 - Future-proof, warning-proof
 
 > Same devices, cleaner startup: Nodarion speaks Home Assistant's current
 > registry language.
@@ -544,10 +552,10 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.2 — Starts fast. Stays vigilant.
+## 1.24.2 - Starts fast. Stays vigilant.
 
-> Nodarion ist sofort da. Seine Langstreckenläufer halten Home Assistant nicht
-> länger an der Startlinie fest.
+> Nodarion ist sofort da. Seine Langstreckenl�ufer halten Home Assistant nicht
+> l�nger an der Startlinie fest.
 
 ### Improved
 
@@ -572,7 +580,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.1 — VIP lane for sleepy devices
+## 1.24.1 - VIP lane for sleepy devices
 
 > Important devices take the fast lane. The rest of the network keeps cruising.
 
@@ -595,7 +603,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.24.0 — Fast scans, calm LANs
+## 1.24.0 - Fast scans, calm LANs
 
 > **Scan fast. Stay LAN-back.** Nodarion now spends its effort where it matters:
 > important devices return quickly, while background discovery stays polite.
@@ -644,7 +652,7 @@ After updating, restart Home Assistant and refresh the browser to load the updat
 
 ---
 
-## 1.23.2 — No more hide-and-seek
+## 1.23.2 - No more hide-and-seek
 
 This small visual follow-up makes the remaining controls readable in Home
 Assistant's light theme and gives the Nodarion logo somewhere useful to go.
@@ -669,7 +677,7 @@ Assistant's light theme and gives the Nodarion logo somewhere useful to go.
 
 ---
 
-## 1.23.1 — Same network, now with the lights on
+## 1.23.1 - Same network, now with the lights on
 
 This visual maintenance release gives every Nodarion settings page one shared,
 modern design language while keeping the major VLAN and native AdGuard changes
@@ -702,7 +710,7 @@ from 1.23.0 intact.
 
 ---
 
-## 1.23.0 — More lanes, fewer integrations
+## 1.23.0 - More lanes, fewer integrations
 
 > [!IMPORTANT]
 > **VLAN support has arrived.** Nodarion can now configure, scan, display,
