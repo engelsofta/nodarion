@@ -5,12 +5,12 @@ const english = {
   "Mesh-Karte": "Mesh map",
   "Mesh-Knoten": "Mesh nodes",
   "Uplink nicht gemeldet": "Uplink not reported",
-  "WLAN-Ger�te": "Wi-Fi devices",
+  "WLAN-Geräte": "Wi-Fi devices",
   "Zuletzt gemeldete Topologie": "Last reported topology",
   "Keine Mesh-Knoten gemeldet": "No mesh nodes reported",
   "Warte auf FRITZ!Box-Topologiedaten.": "Waiting for FRITZ!Box topology data.",
   "FRITZ!Box-Verbindung in Nodarion einrichten.": "Set up the FRITZ!Box connection in Nodarion.",
-  "Ein Ger�t f�r Verbindungsdetails ausw�hlen.": "Select a device for connection details.",
+  "Ein Gerät für Verbindungsdetails auswählen.": "Select a device for connection details.",
   "Kein aktiver Mesh-Link gemeldet": "No active mesh link reported",
   "Weg zum Mesh-Master": "Path to the mesh master",
   "Mesh-Master": "Mesh master",
@@ -265,7 +265,7 @@ export class NodarionMeshMap {
       <section class="mesh-map">
         <div class="mesh-heading">
           <div><h2>${t("Mesh-Karte")}</h2><p class="mesh-count"></p></div>
-          <div class="mesh-search"><input type="search" aria-label="${panelLocale === "de" ? "Ger�te suchen" : "Search devices"}" placeholder="${panelLocale === "de" ? "Ger�te suchen ." : "Search devices ."}"><output aria-live="polite"></output></div>
+          <div class="mesh-search"><input type="search" aria-label="${panelLocale === "de" ? "Geräte suchen" : "Search devices"}" placeholder="${panelLocale === "de" ? "Geräte suchen …" : "Search devices …"}"><output aria-live="polite"></output></div>
           <small>${panelLocale === "de" ? "Strg + Mausrad zum Zoomen" : "Ctrl + scroll to zoom"}</small>
           <span class="mesh-status"><i></i><span></span></span>
         </div>
@@ -405,7 +405,7 @@ export class NodarionMeshMap {
     this.topology = { nodes, links };
     const wifiCount = nodes.filter((node) => node.client).length;
     this.container.querySelector(".mesh-count").textContent =
-      `${nodes.length - wifiCount} ${t("Mesh-Knoten")} � ${wifiCount} ${t("WLAN-Ger�te")}`;
+      `${nodes.length - wifiCount} ${t("Mesh-Knoten")} · ${wifiCount} ${t("WLAN-Geräte")}`;
     const status = this.container.querySelector(".mesh-status");
     status.classList.toggle("fresh", topology?.fresh === true);
     status.lastElementChild.textContent = topology?.fresh ? "LIVE" : t("Zuletzt gemeldete Topologie");
@@ -595,7 +595,7 @@ export class NodarionMeshMap {
     const online = node.online ? t("Online") : t("Offline");
     button.classList.toggle("offline", !node.online);
     button.lastElementChild.textContent = node.name;
-    button.title = [node.name, online, band].filter(Boolean).join(" � ");
+    button.title = [node.name, online, band].filter(Boolean).join(" · ");
     button.setAttribute("aria-label", button.title);
   }
 
@@ -759,7 +759,7 @@ export class NodarionMeshMap {
     }
     const details = this.container.querySelector(".mesh-details");
     if (!node) {
-      details.textContent = t("Ein Ger�t f�r Verbindungsdetails ausw�hlen.");
+      details.textContent = t("Ein Gerät für Verbindungsdetails auswählen.");
       return;
     }
     const neighbors = links.filter(({ source, target }) => source === node.id || target === node.id);
@@ -768,16 +768,16 @@ export class NodarionMeshMap {
       ${hasMasterPath ? `<small>${t("Weg zum Mesh-Master")}</small>` : ""}
       <ul>${neighbors.length ? neighbors.map((link) => {
         const neighbor = nodes.find(({ id }) => id === (node.id === link.source ? link.target : link.source));
-        const signal = Number.isFinite(link.signal) ? ` � ${link.signal} dBm` : "";
+        const signal = Number.isFinite(link.signal) ? ` · ${link.signal} dBm` : "";
         const medium = link.unreported ? t("Uplink nicht gemeldet") : link.medium || t("Verbindungstyp unbekannt");
         const rates = Object.entries(link.radios ?? {}).map(([band, sent]) => {
           const fields = [band];
-          for (const [arrow, id] of [["", node.id], ["", neighbor?.id]]) {
+          for (const [arrow, id] of [["↑", node.id], ["↓", neighbor?.id]]) {
             if (Number.isFinite(sent[id])) fields.push(`${arrow} ${sent[id].toLocaleString(panelLocale)} Mbit/s`);
           }
-          return fields.filter(Boolean).join(" � ");
+          return fields.filter(Boolean).join(" · ");
         }).filter(Boolean).join(" / ");
-        return `<li><span>${link.unreported ? "" : esc(neighbor?.name)}</span><small>${esc(medium)}${rates ? " � " + esc(rates) : ""}${signal}</small></li>`;
+        return `<li><span>${link.unreported ? "" : esc(neighbor?.name)}</span><small>${esc(medium)}${rates ? " · " + esc(rates) : ""}${signal}</small></li>`;
       }).join("") : `<li>${t("Kein aktiver Mesh-Link gemeldet")}</li>`}</ul>`;
   }
 }

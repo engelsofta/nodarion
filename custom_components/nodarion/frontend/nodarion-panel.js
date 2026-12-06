@@ -4,7 +4,7 @@ import { renderLog, renderDnsLive, renderAi } from "./panel-activity.mjs?v=1.32.
 import { renderCards } from "./panel-devices.mjs?v=1.32.0";
 import { panelStyles } from "./panel-styles.mjs?v=1.32.0";
 import { NodarionStateClient } from "./nodarion-state.mjs?v=1.32.0";
-import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.32.3";
+import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.32.4";
 import { activeLocale, panelLocale, setPanelLocale, t, unsavedChanges } from "./panel-i18n.mjs?v=1.32.0";
 
 class EngelsoftNodarionPanel extends HTMLElement {

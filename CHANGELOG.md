@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.32.4 - Mesh map text encoding
+
+*The umlauts are back from vacation.*
+
+- Restore German umlauts and special characters in the mesh map.
+
+
 ## 1.32.3 - Restore the Home Assistant panel
 
 *The mesh was fine. A quotation mark pulled the plug.*
