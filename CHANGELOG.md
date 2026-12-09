@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.32.5-beta.1 - Wired clients join the Mesh map
+
+*The Ethernet cables finally made it onto the guest list.*
+
+- Fixed [#27](https://github.com/engelsofta/nodarion/issues/27). The Mesh map now displays Ethernet and Powerline clients whenever the FRITZ!Box reports their links in the Mesh topology.
+- Added independent visibility toggles for Mesh nodes, Wi-Fi, Ethernet and Powerline clients next to search.
+- Ethernet uses solid lines and Powerline uses purple dashed lines. Wi-Fi line patterns show radio bands, with color indicating signal quality. Connection details show the link type.
+- Tightened the spacing between the Engelsoft label and the Nodarion title.
+- Replaced the Mesh overview in both READMEs with an anonymized screenshot.
+
 ## 1.32.4 - Mesh map text encoding
 
 *The umlauts are back from vacation.*

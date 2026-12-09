@@ -316,7 +316,7 @@ class FritzBoxScanner:
     def _mesh_snapshot(
         cls, devices: list[Any], active_hosts: list[dict[str, Any]]
     ) -> dict[str, Any] | None:
-        """Build a graph of mesh infrastructure and its connected WLAN clients."""
+        """Build a graph of mesh infrastructure and its connected clients."""
         if not devices:
             return None
         active_macs = {cls._format_mac(host.get("mac")) for host in active_hosts}
@@ -364,7 +364,9 @@ class FritzBoxScanner:
                 start, end = sorted((source, target))
                 medium = cls._normalize_connection_type(connection.type) or ""
                 if source not in mesh_ids or target not in mesh_ids:
-                    if medium != "WLAN" or (source in mesh_ids) == (target in mesh_ids):
+                    if (source in mesh_ids) == (target in mesh_ids):
+                        continue
+                    if medium not in ("WLAN", "LAN", "Powerline"):
                         continue
                     client = target if source in mesh_ids else source
                     nodes[client] = clients[client]

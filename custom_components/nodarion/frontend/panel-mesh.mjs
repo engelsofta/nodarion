@@ -5,7 +5,8 @@ const english = {
   "Mesh-Karte": "Mesh map",
   "Mesh-Knoten": "Mesh nodes",
   "Uplink nicht gemeldet": "Uplink not reported",
-  "WLAN-Geräte": "Wi-Fi devices",
+  "Endgeräte": "clients",
+  "Keine Geräte eingeblendet.": "No devices visible.",
   "Zuletzt gemeldete Topologie": "Last reported topology",
   "Keine Mesh-Knoten gemeldet": "No mesh nodes reported",
   "Warte auf FRITZ!Box-Topologiedaten.": "Waiting for FRITZ!Box topology data.",
@@ -180,6 +181,12 @@ export const meshStyles = `
   .mesh-search { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .mesh-search input { max-width:100%; padding:8px 12px; border-radius:10px; border:1px solid var(--ns-line); background:var(--ns-room-glass); color:var(--ns-text); font:inherit; }
   .mesh-search output { color:var(--ns-muted); font-size:12px; }
+  .mesh-visibility { display:flex; flex-wrap:wrap; gap:5px; }
+  .mesh-visibility button {
+    cursor:pointer; padding:7px 10px; border:1px solid var(--ns-line); border-radius:10px;
+    background:transparent; color:var(--ns-muted); font:inherit;
+  }
+  .mesh-visibility button[aria-pressed="true"] { background:var(--ns-room-glass); color:var(--ns-text); border-color:currentColor; }
   .mesh-legend button { appearance:none; cursor:pointer; font:inherit; color:inherit; background:transparent; border:1px solid transparent; border-radius:6px; padding:4px; }
   .mesh-legend button:hover, .mesh-legend button[aria-pressed="true"] { background:var(--ns-room-glass); border-color:currentColor; }
   .mesh-map .mesh-lines line.filter-miss { opacity:.10; }
@@ -208,6 +215,7 @@ export const meshStyles = `
 const SVG = "http://www.w3.org/2000/svg";
 const radioPatterns = { "2,4 GHz": "1 6", "5 GHz": "13 6", "6 GHz": "9 4 3 4" };
 const mixedRadioPattern = "13 5 1 5";
+const visibilityGroups = { mesh: "Mesh-Knoten", WLAN: "WLAN", LAN: "LAN", Powerline: "Powerline" };
 const CENTER = 50;
 const linkKey = (link) => JSON.stringify([link.source, link.target, link.medium]);
 
@@ -261,15 +269,21 @@ export class NodarionMeshMap {
     this.lines = new Map();
     this.positions = new Map();
     this.selected = null;
+    this.visibleGroups = new Set(Object.keys(visibilityGroups));
     container.innerHTML = `
       <section class="mesh-map">
         <div class="mesh-heading">
           <div><h2>${t("Mesh-Karte")}</h2><p class="mesh-count"></p></div>
           <div class="mesh-search"><input type="search" aria-label="${panelLocale === "de" ? "Geräte suchen" : "Search devices"}" placeholder="${panelLocale === "de" ? "Geräte suchen …" : "Search devices …"}"><output aria-live="polite"></output></div>
+          <div class="mesh-visibility" role="group" aria-label="${panelLocale === "de" ? "Sichtbare Geräte" : "Visible devices"}">
+            ${Object.entries(visibilityGroups).map(([group, label]) =>
+              `<button type="button" data-group="${group}" aria-pressed="true">${t(label)}</button>`).join("")}
+          </div>
           <small>${panelLocale === "de" ? "Strg + Mausrad zum Zoomen" : "Ctrl + scroll to zoom"}</small>
           <span class="mesh-status"><i></i><span></span></span>
         </div>
         <p class="mesh-empty" hidden></p>
+        <p class="mesh-empty mesh-filter-empty" hidden>${t("Keine Geräte eingeblendet.")}</p>
         <div class="mesh-scroll">
           <div class="mesh-canvas"><div class="mesh-stage">
             <svg class="mesh-lines" width="100%" height="100%" aria-hidden="true"></svg>
@@ -304,6 +318,15 @@ export class NodarionMeshMap {
     this.search = container.querySelector(".mesh-search input");
     this.searchCount = container.querySelector(".mesh-search output");
     this.search.addEventListener("input", () => this.markSearchResults());
+    for (const button of container.querySelectorAll(".mesh-visibility button")) {
+      button.addEventListener("click", () => {
+        const group = button.dataset.group;
+        if (this.visibleGroups.has(group)) this.visibleGroups.delete(group);
+        else this.visibleGroups.add(group);
+        button.setAttribute("aria-pressed", String(this.visibleGroups.has(group)));
+        this.applyVisibility();
+      });
+    }
     this.svg = container.querySelector("svg");
     this.zoom = 1;
     this.manualPositions = new Map();
@@ -403,9 +426,9 @@ export class NodarionMeshMap {
     const nodes = topology?.nodes ?? [];
     const links = displayLinks(nodes, topology?.links ?? []);
     this.topology = { nodes, links };
-    const wifiCount = nodes.filter((node) => node.client).length;
+    const clientCount = nodes.filter((node) => node.client).length;
     this.container.querySelector(".mesh-count").textContent =
-      `${nodes.length - wifiCount} ${t("Mesh-Knoten")} · ${wifiCount} ${t("WLAN-Geräte")}`;
+      `${nodes.length - clientCount} ${t("Mesh-Knoten")} · ${clientCount} ${t("Endgeräte")}`;
     const status = this.container.querySelector(".mesh-status");
     status.classList.toggle("fresh", topology?.fresh === true);
     status.lastElementChild.textContent = topology?.fresh ? "LIVE" : t("Zuletzt gemeldete Topologie");
@@ -415,10 +438,6 @@ export class NodarionMeshMap {
     empty.textContent = topology?.fresh ? t("Keine Mesh-Knoten gemeldet")
       : connection?.configured ? t("Warte auf FRITZ!Box-Topologiedaten.")
         : t("FRITZ!Box-Verbindung in Nodarion einrichten.");
-    for (const selector of [".mesh-scroll", ".mesh-legend", ".mesh-details"]) {
-      this.container.querySelector(selector).hidden = !nodes.length;
-    }
-
     const ids = new Set(nodes.map((node) => node.id));
     if (!ids.has(this.selected)) this.selected = null;
     for (const [id, button] of this.nodes) {
@@ -429,8 +448,11 @@ export class NodarionMeshMap {
       this.manualPositions.delete(id);
     }
     const bands = new Map();
+    this.media = new Map();
     for (const link of links) {
       for (const id of [link.source, link.target]) {
+        if (!this.media.has(id)) this.media.set(id, new Set());
+        if (link.medium) this.media.get(id).add(link.medium);
         if (!bands.has(id)) bands.set(id, new Set());
         for (const band of Object.keys(link.radios ?? {})) if (band) bands.get(id).add(band);
       }
@@ -444,22 +466,51 @@ export class NodarionMeshMap {
     this.positionClients(nodes, links);
     this.stage.style.setProperty("--rings", rings);
     this.coordinates = (point) => ({
-      x: CENTER + point.x * (wifiCount ? 30 : 34) / rings,
-      y: CENTER + point.y * (wifiCount ? 28 : 30) / rings,
+      x: CENTER + point.x * (clientCount ? 30 : 34) / rings,
+      y: CENTER + point.y * (clientCount ? 28 : 30) / rings,
     });
     for (const [id, point] of this.positions) {
       this.nodes.get(id)?.classList.toggle("label-left", point.x > 0);
     }
     this.updateLinks(links);
     this.moveGraph(links);
+    this.applyVisibility();
+  }
+
+  applyVisibility() {
+    if (!this.topology) return;
+    const { nodes, links } = this.topology;
+    const clientIds = new Set(nodes.filter(({ client }) => client).map(({ id }) => id));
+    const visibleIds = new Set();
+    for (const { id, client } of nodes) {
+      const visible = client
+        ? [...(this.media.get(id) ?? [])].some((medium) => this.visibleGroups.has(medium))
+        : this.visibleGroups.has("mesh");
+      this.nodes.get(id).hidden = !visible;
+      if (visible) visibleIds.add(id);
+    }
+    this.visibleLinks = links.filter(({ source, target, medium }) =>
+      visibleIds.has(source) && visibleIds.has(target)
+      && ((!clientIds.has(source) && !clientIds.has(target)) || this.visibleGroups.has(medium)));
+    const visibleKeys = new Set(this.visibleLinks.map(linkKey));
+    for (const [key, line] of this.lines) {
+      line.toggleAttribute("hidden", !visibleKeys.has(key));
+    }
+    if (!visibleIds.has(this.selected)) this.selected = null;
+    this.container.querySelector(".mesh-filter-empty").hidden = !nodes.length || Boolean(visibleIds.size);
+    for (const selector of [".mesh-scroll", ".mesh-legend", ".mesh-details"]) {
+      this.container.querySelector(selector).hidden = !visibleIds.size;
+    }
     this.fitGraph();
     this.renderSelection();
   }
 
   fitGraph() {
     const viewport = this.viewport;
-    if (!this.coordinates || !viewport.clientWidth || !this.positions.size) return;
-    const points = [...this.positions].map(([id, point]) => this.graphPoint(id, point));
+    if (!this.coordinates || !viewport.clientWidth) return;
+    const points = [...this.positions].filter(([id]) => !this.nodes.get(id).hidden)
+      .map(([id, point]) => this.graphPoint(id, point));
+    if (!points.length) return;
     const xs = points.map(({ x }) => x * this.stage.offsetWidth / 100);
     const ys = points.map(({ y }) => y * this.stage.offsetHeight / 100);
     const left = Math.min(...xs) - 155;
@@ -584,18 +635,21 @@ export class NodarionMeshMap {
       button.type = "button";
       button.className = "mesh-node";
       button.dataset.node = node.id;
-      const icon = node.client ? deviceIcon({ attributes: { hostname: node.name, connection_type: "WLAN" } })
-        : node.master ? "mdi:router-wireless" : "mdi:access-point";
-      button.innerHTML = `<span class="mesh-device"><ha-icon icon="${icon}"></ha-icon><i></i></span><strong></strong>`;
+      button.innerHTML = `<span class="mesh-device"><ha-icon></ha-icon><i></i></span><strong></strong>`;
       this.stage.append(button);
       this.nodes.set(node.id, button);
     }
     button.classList.toggle("master", node.master);
     button.classList.toggle("client", Boolean(node.client));
+    const media = [...(this.media.get(node.id) ?? [])].sort();
+    const icon = node.client
+      ? deviceIcon({ attributes: { hostname: node.name, connection_type: media[0] } })
+      : node.master ? "mdi:router-wireless" : "mdi:access-point";
+    button.querySelector("ha-icon").setAttribute("icon", icon);
     const online = node.online ? t("Online") : t("Offline");
     button.classList.toggle("offline", !node.online);
     button.lastElementChild.textContent = node.name;
-    button.title = [node.name, online, band].filter(Boolean).join(" · ");
+    button.title = [node.name, online, media.join(" / "), band].filter(Boolean).join(" · ");
     button.setAttribute("aria-label", button.title);
   }
 
@@ -632,7 +686,7 @@ export class NodarionMeshMap {
   }
 
   placeLabels() {
-    const nodes = [...this.nodes.values()];
+    const nodes = [...this.nodes.values()].filter((node) => !node.hidden);
     const occupied = nodes.map((node) => node.getBoundingClientRect());
     for (const [index, node] of nodes.entries()) {
       const label = node.lastElementChild;
@@ -717,7 +771,7 @@ export class NodarionMeshMap {
       !query || [node.name, node.id].some(value => String(value ?? "").toLowerCase().includes(query))
     ).map(node => node.id));
     const connected = new Set();
-    for (const link of this.topology?.links ?? []) {
+    for (const link of this.visibleLinks ?? []) {
       const level = quality(link);
       const matchesType = !types.length || types.some(type =>
         type === level || Object.hasOwn(link.radios ?? {}, type));
@@ -728,8 +782,8 @@ export class NodarionMeshMap {
     }
     let count = 0;
     for (const node of this.topology?.nodes ?? []) {
-      const match = filtering && names.has(node.id) && (!this.legendFilters.size || connected.has(node.id));
       const button = this.nodes.get(node.id);
+      const match = !button.hidden && filtering && names.has(node.id) && (!this.legendFilters.size || connected.has(node.id));
       button.classList.toggle("search-hit", match);
       button.classList.toggle("search-miss", filtering && !match);
       if (match) count++;

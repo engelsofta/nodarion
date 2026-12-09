@@ -49,7 +49,8 @@ header { display:flex; align-items:center; justify-content:space-between; gap:24
 }
 .logo img { display:block; width:100%; height:100%; }
 h1 { margin:0; font-size:clamp(26px,3vw,38px); letter-spacing:-1.5px; font-weight:720; }
-.eyebrow { color:var(--ns-cyan); font-size:10px; letter-spacing:2.8px; font-weight:750; text-transform:uppercase; margin-bottom:5px; }
+.brand h1 { line-height:1.05; }
+.eyebrow { color:var(--ns-cyan); font-size:10px; letter-spacing:2.8px; font-weight:750; text-transform:uppercase; line-height:1.15; margin-bottom:2px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .metrics { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,1.25fr); gap:14px; margin-bottom:18px; } .table-panel, .log-panel, .watch-panel {
   background:var(--ns-panel); border:1px solid var(--ns-line);
