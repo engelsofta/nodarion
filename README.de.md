@@ -40,7 +40,7 @@
 
 Sieh, mit welchem Zugangspunkt jedes WLAN-Gerät verbunden ist. Das Linienmuster zeigt das Frequenzband, die Farbe die Signalstärke. Ein Klick auf einen Knoten öffnet die Verbindungsdetails. Über die Legende kannst du die Karte filtern.
 
-![Anonymisierter Screenshot der FRITZ!Mesh-Karte](docs/mesh-map-anonymized.png)
+![Anonymisierter Screenshot der FRITZ!Mesh-Karte](docs/mesh-map-lan-powerline.png)
 
 Der Screenshot zeigt die [Vorabversion v1.32.5-beta.1](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1) mit LAN- und Powerline-Geräten sowie separaten Schaltern zum Ein- und Ausblenden.
 
