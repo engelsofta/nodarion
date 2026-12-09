@@ -40,7 +40,7 @@
 
 See which access point each Wi-Fi device uses. Line patterns identify the band and colors show signal quality. Select a node for link details, or click the legend to filter the map.
 
-![Anonymized screenshot of the FRITZ!Mesh map](docs/mesh-map-anonymized.png)
+![Anonymized screenshot of the FRITZ!Mesh map](docs/mesh-map-lan-powerline.png)
 
 The screenshot shows the [v1.32.5-beta.1 preview](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1), which adds Ethernet and Powerline clients and independent visibility toggles.
 
