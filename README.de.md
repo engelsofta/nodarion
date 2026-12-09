@@ -42,6 +42,8 @@ Sieh, mit welchem Zugangspunkt jedes WLAN-Gerät verbunden ist. Das Linienmuster
 
 ![Anonymisierter Screenshot der FRITZ!Mesh-Karte](docs/mesh-map-anonymized.png)
 
+Der Screenshot zeigt die [Vorabversion v1.32.5-beta.1](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1) mit LAN- und Powerline-Geräten sowie separaten Schaltern zum Ein- und Ausblenden.
+
 ## Installation und Einrichtung
 
 1. Installiere **Nodarion** aus dem Home Assistant Marketplace (ab Home Assistant 2026.11) oder [lade die aktuelle Version herunter](https://github.com/engelsofta/nodarion/releases/latest). Für die manuelle Installation kopiere die Integration nach `custom_components/nodarion` und starte Home Assistant neu.
