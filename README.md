@@ -42,6 +42,8 @@ See which access point each Wi-Fi device uses. Line patterns identify the band a
 
 ![Anonymized screenshot of the FRITZ!Mesh map](docs/mesh-map-anonymized.png)
 
+The screenshot shows the [v1.32.5-beta.1 preview](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1), which adds Ethernet and Powerline clients and independent visibility toggles.
+
 ## Install and connect
 
 1. Install **Nodarion** from the Home Assistant Marketplace (Home Assistant 2026.11+) or [download the latest release](https://github.com/engelsofta/nodarion/releases/latest). For manual installation, place the integration in `custom_components/nodarion` and restart Home Assistant.
