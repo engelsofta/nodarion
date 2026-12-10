@@ -14,9 +14,20 @@ export const settingsStyles = `
 .settings-view .rule label, .settings-view .rule > label, .settings-view .rule strong { font-size:13px; font-weight:500; }
 .settings-view .rule small { font-size:11px; line-height:1.5; color:var(--ns-muted); max-width:58ch; }
 .settings-view .rule input:not([type="checkbox"]):not([type="hidden"]), .settings-view .rule select { width:140px; max-width:100%; box-sizing:border-box; font-weight:400; }
-.settings-view .rule .unit-input { grid-template-columns:58px auto; width:auto; }
-.settings-view .unit-input input { width:58px !important; min-width:0; text-align:right; }
-.settings-view .unit-input span { padding:0 10px 0 4px; font-weight:400; }
+.settings-view .rule .unit-input {
+  grid-template-columns:68px minmax(66px,max-content); align-items:stretch; width:auto;
+}
+.settings-view .unit-input input {
+  width:100% !important; min-width:0; padding-inline:8px;
+  text-align:center; font-variant-numeric:tabular-nums;
+}
+.settings-view .unit-input > span {
+  display:grid; place-items:center; padding-inline:9px;
+  border-inline-start:1px solid var(--ns-line); font-weight:600;
+}
+.settings-view .unit-input:focus-within {
+  outline:2px solid var(--ns-cyan); outline-offset:2px;
+}
 .settings-view input[type="checkbox"][data-rule], .settings-view input[type="checkbox"][data-segment-field] { appearance:none; position:relative; flex:none; width:40px; height:24px; min-height:24px; padding:0; border:1px solid var(--ns-line); border-radius:99px; background:rgba(255,255,255,.12); cursor:pointer; transition:background .15s; }
 .settings-view input[type="checkbox"][data-rule]::after, .settings-view input[type="checkbox"][data-segment-field]::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#e8e3d8; transition:transform .15s; }
 .settings-view input[type="checkbox"][data-rule]:checked, .settings-view input[type="checkbox"][data-segment-field]:checked { background:var(--ns-cyan); }

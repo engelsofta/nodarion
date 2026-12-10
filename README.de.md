@@ -38,11 +38,9 @@
 
 ## Live-Karte für FRITZ!Mesh
 
-Sieh, mit welchem Zugangspunkt jedes WLAN-Gerät verbunden ist. Das Linienmuster zeigt das Frequenzband, die Farbe die Signalstärke. Ein Klick auf einen Knoten öffnet die Verbindungsdetails. Über die Legende kannst du die Karte filtern.
+Sieh, wie WLAN-, LAN- und Powerline-Geräte in deinem FRITZ!Mesh verbunden sind. Mit den Schaltern neben der Suche blendest du Mesh-Knoten und die einzelnen Gerätetypen unabhängig ein oder aus. Durchgezogene Linien stehen für LAN, violett gestrichelte für Powerline. Bei WLAN zeigen Muster und Farbe das Frequenzband und die Signalstärke. Ein Klick auf einen Knoten öffnet die Verbindungsdetails.
 
 ![Anonymisierter Screenshot der FRITZ!Mesh-Karte](docs/mesh-map-lan-powerline.png)
-
-Der Screenshot zeigt die [Vorabversion v1.32.5-beta.1](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1) mit LAN- und Powerline-Geräten sowie separaten Schaltern zum Ein- und Ausblenden.
 
 ## Installation und Einrichtung
 

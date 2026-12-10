@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.35.0
+
+**🔌 The cables have stage presence now.**
+
+### FRITZ!Mesh
+
+- Added Ethernet and Powerline devices to the Mesh map when the FRITZ!Box reports their links. This addresses [#27](https://github.com/engelsofta/nodarion/issues/27).
+- Added independent visibility controls for Mesh nodes, Wi-Fi, Ethernet and Powerline clients. Turning Powerline off also hides adapters that have an Ethernet uplink.
+- Improved names for switches and other devices. When the Mesh map only has a MAC address, it uses the matching name from the device list if the match is unambiguous.
+- Allocated more space to busy access points, reduced overlapping icons and kept device labels closer to their icons.
+- Made Mesh backhaul links easier to trace, including paths through Powerline adapters. Removed the redundant placeholder when a reported path already reaches the Mesh master.
+- Added hover tooltips with reported link rates and clearer connection styling. Ethernet and Powerline use solid lines with distinct colors, and device icons match their filter colors.
+
+### Dashboard and settings
+
+- Improved light-mode contrast across the overview, settings, DNS Live and Mesh map.
+- Moved the warning counters into the **Warnings and anomalies** card and refined numeric fields with units such as minutes and hours.
+- Tightened the spacing in the Nodarion header and refreshed the anonymized Mesh map preview in both READMEs.
+
+## 1.32.5-beta.1 - Wired clients join the Mesh map
+
+*The Ethernet cables finally made it onto the guest list.*
+
+- Fixed [#27](https://github.com/engelsofta/nodarion/issues/27). The Mesh map now displays Ethernet and Powerline clients whenever the FRITZ!Box reports their links in the Mesh topology.
+- Added independent visibility toggles for Mesh nodes, Wi-Fi, Ethernet and Powerline clients next to search.
+- Ethernet uses solid lines and Powerline uses purple dashed lines. Wi-Fi line patterns show radio bands, with color indicating signal quality. Connection details show the link type.
+- Tightened the spacing between the Engelsoft label and the Nodarion title.
+- Replaced the Mesh overview in both READMEs with an anonymized screenshot.
+
 ## 1.32.4 - Mesh map text encoding
 
 *The umlauts are back from vacation.*

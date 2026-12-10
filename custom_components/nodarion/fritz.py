@@ -316,7 +316,7 @@ class FritzBoxScanner:
     def _mesh_snapshot(
         cls, devices: list[Any], active_hosts: list[dict[str, Any]]
     ) -> dict[str, Any] | None:
-        """Build a graph of mesh infrastructure and its connected WLAN clients."""
+        """Build a graph of mesh infrastructure and its connected clients."""
         if not devices:
             return None
         active_macs = {cls._format_mac(host.get("mac")) for host in active_hosts}
@@ -364,7 +364,9 @@ class FritzBoxScanner:
                 start, end = sorted((source, target))
                 medium = cls._normalize_connection_type(connection.type) or ""
                 if source not in mesh_ids or target not in mesh_ids:
-                    if medium != "WLAN" or (source in mesh_ids) == (target in mesh_ids):
+                    if (source in mesh_ids) == (target in mesh_ids):
+                        continue
+                    if medium not in ("WLAN", "LAN", "Powerline"):
                         continue
                     client = target if source in mesh_ids else source
                     nodes[client] = clients[client]
@@ -377,15 +379,22 @@ class FritzBoxScanner:
                         or cls._wifi_band(cls._connection_interface(connection, connection.target))
                         or ""
                     )
-                    radio = link.setdefault("radios", {}).setdefault(band, {})
-                    for direction, endpoint in (("cur_tx", source), ("cur_rx", target)):
-                        rate = cls._rate_mbps(getattr(connection, direction, None))
-                        cls._merge_max(radio, endpoint, rate)
+                    rates = link.setdefault("radios", {}).setdefault(band, {})
                     interface_link = getattr(connection, "interface_link", None)
                     for field in ("rx_rcpi", "tx_rcpi", "signal_strength"):
                         signal = getattr(interface_link, field, None)
                         if isinstance(signal, int) and -120 <= signal < 0:
                             cls._merge_max(link, "signal", signal)
+                else:
+                    rates = link.setdefault("rates", {})
+                for direction, endpoint in (("cur_tx", source), ("cur_rx", target)):
+                    rate = cls._rate_mbps(getattr(connection, direction, None))
+                    if rate is not None and rate > 0:
+                        cls._merge_max(rates, endpoint, rate)
+                    if medium in ("LAN", "Powerline"):
+                        maximum = cls._rate_mbps(getattr(connection, direction.replace("cur_", "max_"), None))
+                        if maximum is not None and maximum > 0:
+                            cls._merge_max(link.setdefault("max_rates", {}), endpoint, maximum)
                 nodes[source]["online"] = nodes[target]["online"] = True
 
         return {
