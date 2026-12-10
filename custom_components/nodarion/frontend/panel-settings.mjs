@@ -252,12 +252,6 @@ export function renderWatch() {
       <p>${t("Die Anfragen müssen in Pi-hole einzelnen Clients zugeordnet sein. Datenschutz oder deaktivierte Protokollierung können Details ausblenden. Nicht verfügbare AdGuard-Funktionen werden hier nicht angeboten.")}</p>
     </section>` : "";
   panel.innerHTML = `
-    <dl class="security-metrics">
-      <div><dt>${t("Aktive Warnungen")}</dt><dd>${Number(summary.active || 0)}</dd></div>
-      <div><dt>${t("Kritisch")}</dt><dd>${Number(summary.critical || 0)}</dd></div>
-      <div><dt>${t("Unbekannte Geräte")}</dt><dd>${Number(summary.unknown || 0)}</dd></div>
-      <div><dt>${t("Instabile Geräte")}</dt><dd>${Number(summary.unstable || 0)}</dd></div>
-    </dl>
     <div class="watch-overview-grid">
     <div class="watch-layout alerts-only">
       <section class="watch-panel alerts-panel">
@@ -267,6 +261,12 @@ export function renderWatch() {
             ${learning.active ? `<span class="learning" title="Endet am ${esc(learningEnd)}"><ha-icon icon="mdi:school-outline"></ha-icon>${t("Lernphase · noch {0}", esc(learningRemaining))}</span>` : `<span class="learning"><ha-icon icon="mdi:school-outline"></ha-icon>${t("Lernphase beendet")}</span>`}
           </div>
         </div>
+        <dl class="security-metrics">
+          <div><dt>${t("Aktive Warnungen")}</dt><dd>${Number(summary.active || 0)}</dd></div>
+          <div><dt>${t("Kritisch")}</dt><dd>${Number(summary.critical || 0)}</dd></div>
+          <div><dt>${t("Unbekannte Geräte")}</dt><dd>${Number(summary.unknown || 0)}</dd></div>
+          <div><dt>${t("Instabile Geräte")}</dt><dd>${Number(summary.unstable || 0)}</dd></div>
+        </dl>
         <div class="alert-list">${alertHtml}</div>
       </section>
       <section class="watch-panel watch-settings-panel">

@@ -91,8 +91,7 @@ class GuiContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         version_line = next(line for line in const_source.splitlines() if line.startswith("FRONTEND_VERSION ="))
         version = version_line.split('"')[1]
-        self.assertIn(f'internet-status.mjs?v={version}', PANEL)
-        self.assertIn(f'nodarion-state.mjs?v={version}', PANEL)
+        self.assertIn(f'panel-mesh.mjs?v={version}"', PANEL)
 
     def test_dns_stats_are_compact_and_grouped_with_header_actions(self) -> None:
         head = PANEL[PANEL.index('<div class="dns-head">'):]

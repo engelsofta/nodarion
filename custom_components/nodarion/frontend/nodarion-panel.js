@@ -1,10 +1,10 @@
 import { esc, onboardingStatus, formatLease, formatStateChanged } from "./panel-formatters.mjs?v=1.32.0";
-import { renderWatch, renderSettings } from "./panel-settings.mjs?v=1.32.0";
+import { renderWatch, renderSettings } from "./panel-settings.mjs?v=1.35.0";
 import { renderLog, renderDnsLive, renderAi } from "./panel-activity.mjs?v=1.32.0";
 import { renderCards } from "./panel-devices.mjs?v=1.32.0";
-import { panelStyles } from "./panel-styles.mjs?v=1.32.0";
+import { panelStyles } from "./panel-styles.mjs?v=1.35.0";
 import { NodarionStateClient } from "./nodarion-state.mjs?v=1.32.0";
-import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.32.4";
+import { meshMapLabel, meshStyles, NodarionMeshMap } from "./panel-mesh.mjs?v=1.35.0";
 import { activeLocale, panelLocale, setPanelLocale, t, unsavedChanges } from "./panel-i18n.mjs?v=1.32.0";
 
 class EngelsoftNodarionPanel extends HTMLElement {
@@ -405,7 +405,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
   _renderMesh() {
     const container = this.shadowRoot.querySelector('[data-view="mesh"]');
     if (this._meshMap?.container !== container) this._meshMap = new NodarionMeshMap(container);
-    this._meshMap.update(this._monitor.mesh_topology, this._monitor.connection_status?.fritzbox);
+    this._meshMap.update(this._monitor.mesh_topology, this._monitor.connection_status?.fritzbox, this._entities());
   }
 
   _navigateTo(tab) {
@@ -1567,7 +1567,7 @@ class EngelsoftNodarionPanel extends HTMLElement {
     const eventsChanged = full || changed.has("events");
     const alertsChanged = full || changed.has("alerts");
     if (statusChanged) this._renderConnections();
-    if (statusChanged && this._activeTab === "mesh") this._renderMesh();
+    if ((statusChanged || participantsChanged) && this._activeTab === "mesh") this._renderMesh();
     if (participantsChanged || lifecycleChanged) {
       this._renderGuest();
       this._renderCards(!full);

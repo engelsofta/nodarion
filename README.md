@@ -38,11 +38,9 @@
 
 ## Live FRITZ!Mesh map
 
-See which access point each Wi-Fi device uses. Line patterns identify the band and colors show signal quality. Select a node for link details, or click the legend to filter the map.
+See how Wi-Fi, Ethernet and Powerline clients connect to your FRITZ!Mesh. Use the buttons next to search to independently show or hide mesh nodes and each client type. Solid lines mark Ethernet, purple dashed lines mark Powerline, and Wi-Fi lines show the radio band and signal quality. Select any node for link details.
 
 ![Anonymized screenshot of the FRITZ!Mesh map](docs/mesh-map-lan-powerline.png)
-
-The screenshot shows the [v1.32.5-beta.1 preview](https://github.com/engelsofta/nodarion/releases/tag/v1.32.5-beta.1), which adds Ethernet and Powerline clients and independent visibility toggles.
 
 ## Install and connect
 

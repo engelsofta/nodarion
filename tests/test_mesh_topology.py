@@ -41,24 +41,36 @@ class MeshTopologyTests(TestCase):
         attic = device(3, "Dachboden", "MESH_SLAVE")
         client = device(4, "Repeater-like laptop", "")
         wired = device(5, "Wired PC", "")
-        devices = [master, hall, attic, client, wired]
+        powerline = device(6, "Powerline client", "")
+        devices = [master, hall, attic, client, wired, powerline]
 
         connect(master, hall, "LAN")
         connect(hall, attic, "WLAN", -71)
         connect(attic, client, "WLAN", -52)
-        connect(master, wired, "LAN")
+        connect(attic, wired, "Ethernet")
+        connect(master, powerline, "PLC")
         attic.interfaces = [SimpleNamespace(name="5GHz", uid="radio")]
-        attic.links[-1].interface_link.source_index = 1
-        attic.links[-1].interface_link.node_interface_1_uid = "radio"
+        attic.links[1].interface_link.source_index = 1
+        attic.links[1].interface_link.node_interface_1_uid = "radio"
         client.links[0].interface_link.target_index = 1
         client.links[0].interface_link.node_interface_1_uid = "radio"
         before = scanner._mesh_snapshot(devices, [])
         self.assertEqual([node["name"] for node in before["nodes"]],
-                         ["FRITZ!Box", "Flur", "Dachboden", "Repeater-like laptop"])
-        self.assertTrue(before["nodes"][3]["client"])
-        self.assertEqual(before["links"][2]["radios"]["5 GHz"], {attic.mac: 12, client.mac: 3})
-        self.assertEqual([(link["medium"], link["signal"]) for link in before["links"]],
-                         [("LAN", None), ("WLAN", -71), ("WLAN", -52)])
+                         ["FRITZ!Box", "Flur", "Dachboden", "Repeater-like laptop",
+                          "Wired PC", "Powerline client"])
+        self.assertTrue(all(node["client"] for node in before["nodes"][3:]))
+        self.assertEqual(before["links"][3]["radios"]["5 GHz"], {attic.mac: 12, client.mac: 3})
+        self.assertEqual(before["links"][1]["rates"], {master.mac: 12, powerline.mac: 3})
+        self.assertEqual(before["links"][4]["rates"], {attic.mac: 12, wired.mac: 3})
+        self.assertEqual(
+            [(link["source"], link["target"], link["medium"], link["signal"])
+             for link in before["links"]],
+            [(master.mac, hall.mac, "LAN", None),
+             (master.mac, powerline.mac, "Powerline", None),
+             (hall.mac, attic.mac, "WLAN", -71),
+             (attic.mac, client.mac, "WLAN", -52),
+             (attic.mac, wired.mac, "LAN", None)],
+        )
         self.assertTrue(all(node["online"] for node in before["nodes"]))
 
         for member in devices:
@@ -66,20 +78,21 @@ class MeshTopologyTests(TestCase):
         connect(master, hall, "LAN")
         connect(master, attic, "WLAN", -55)
         connect(hall, client, "WLAN", -60)
+        connect(attic, wired, "LAN")
+        connect(master, powerline, "Powerline")
         after = scanner._mesh_snapshot(devices, [])
         self.assertEqual(before["nodes"], after["nodes"])
         self.assertEqual(after["links"][1]["source"], master.mac)
         self.assertEqual(after["links"][1]["target"], attic.mac)
         self.assertEqual(after["links"][1]["signal"], -55)
-        self.assertEqual(after["links"][2]["source"], hall.mac)
-        self.assertEqual(after["links"][2]["target"], client.mac)
+        self.assertEqual(after["links"][3]["source"], hall.mac)
+        self.assertEqual(after["links"][3]["target"], client.mac)
 
-        master.links.clear()
-        attic.links.clear()
-        hall.links.clear()
-        client.links.clear()
-        disconnected = scanner._mesh_snapshot(devices, [{"mac": hall.mac}])
+        for member in devices:
+            member.links.clear()
+        disconnected = scanner._mesh_snapshot(devices, [{"mac": hall.mac}, {"mac": wired.mac}])
         self.assertEqual(disconnected["links"], [])
+        self.assertEqual(len(disconnected["nodes"]), 3)
         self.assertTrue(disconnected["nodes"][1]["online"])
         self.assertFalse(disconnected["nodes"][2]["online"])
 
