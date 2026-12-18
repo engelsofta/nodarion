@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 from aiohttp import ClientResponseError
@@ -30,6 +29,10 @@ class InvalidAuthError(Exception):
     """A configured local service rejected its credentials."""
 
 
+class FritzConnectionTimeoutError(Exception):
+    """The FRITZ!Box did not respond before the validation deadline."""
+
+
 def _looks_like_auth_error(err: Exception) -> bool:
     text = f"{type(err).__name__} {err}".casefold()
     return any(
@@ -52,7 +55,10 @@ async def async_validate_connections(
                 str(values.get(CONF_NETWORK, DEFAULT_NETWORK)),
                 set(),
             )
-            await fritz.async_validate_connection()
+            try:
+                await fritz.async_validate_connection()
+            except TimeoutError as err:
+                raise FritzConnectionTimeoutError from err
         if values.get(CONF_ADGUARD_ENABLED):
             scanner = create_dns_scanner(hass, values)
             try:
@@ -64,7 +70,9 @@ async def async_validate_connections(
         if err.status in {401, 403}:
             raise InvalidAuthError from err
         raise CannotConnectError from err
-    except (TimeoutError, asyncio.TimeoutError, OSError) as err:
+    except FritzConnectionTimeoutError:
+        raise
+    except OSError as err:
         raise CannotConnectError from err
     except Exception as err:
         if _looks_like_auth_error(err):

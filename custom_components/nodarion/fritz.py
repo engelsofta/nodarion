@@ -14,12 +14,15 @@ from fritzconnection.lib.fritztopology import FritzMeshTopology
 from fritzconnection.lib.fritzwlan import FritzGuestWLAN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import format_mac
+from requests.exceptions import Timeout as RequestTimeout
 
 from .const import FRITZ_DEVICE_INFO_INTERVAL_SECONDS
 from .models import NetworkHost
 from .trust import has_upnp_error_code, is_vpn_connection
 
 _LOGGER = logging.getLogger(__name__)
+_FRITZ_SCAN_TIMEOUT = 120
+_FRITZ_VALIDATION_TIMEOUT = 15
 
 FritzScan = tuple[
     list[dict[str, Any]],
@@ -85,12 +88,12 @@ class FritzBoxScanner:
                 self._get_fritz_data
             )
             try:
-                async with asyncio.timeout(30):
+                async with asyncio.timeout(_FRITZ_SCAN_TIMEOUT):
                     completed_data = await asyncio.shield(self._scan_future)
             except TimeoutError:
                 self.available = False
                 self.mesh_topology = {**self.mesh_topology, "fresh": False}
-                _LOGGER.warning("FRITZ!Box scan timed out after 30 seconds")
+                _LOGGER.warning("FRITZ!Box scan timed out after %s seconds", _FRITZ_SCAN_TIMEOUT)
                 return {}
             except Exception as err:
                 self.available = False
@@ -178,8 +181,15 @@ class FritzBoxScanner:
 
     async def async_validate_connection(self) -> None:
         """Validate TR-064 reachability and credentials without changing state."""
-        async with asyncio.timeout(30):
-            await self.hass.async_add_executor_job(self._get_fritz_data)
+        try:
+            async with asyncio.timeout(_FRITZ_VALIDATION_TIMEOUT):
+                await self.hass.async_add_executor_job(self._validate_connection)
+        except RequestTimeout as err:
+            raise TimeoutError("FRITZ!Box did not respond in time") from err
+
+    def _validate_connection(self) -> None:
+        hosts = self._create_hosts_client()
+        hosts.fc.call_action("Hosts1", "GetHostNumberOfEntries")
 
     async def async_set_wan_access(self, ip: str, allowed: bool) -> str:
         """Allow or deny one LAN device's internet access through TR-064."""
@@ -223,15 +233,78 @@ class FritzBoxScanner:
             )
         return "granted" if allowed else "denied"
 
-    def _get_fritz_data(self) -> FritzScan:
-        hosts = FritzHosts(
+    def _create_hosts_client(self) -> FritzHosts:
+        return FritzHosts(
             address=self.address,
             user=self.user,
             password=self.password,
             timeout=5.0,
         )
-        active_hosts = hosts.get_active_hosts()
-        guest_info = self._get_guest_data(hosts, active_hosts)
+
+    def _get_active_hosts(self, hosts: FritzHosts) -> list[dict[str, Any]]:
+        """Prefer the bulk TR-064 host list, falling back on older routers."""
+        attributes = self._get_host_attributes(hosts)
+        if attributes is None:
+            return hosts.get_active_hosts()
+        active_hosts = [
+            {
+                "ip": self._item_value(item, "IPAddress", "ip"),
+                "mac": self._item_value(item, "MACAddress", "mac"),
+                "name": self._item_value(item, "HostName", "name"),
+                "status": True,
+                "interface_type": self._item_value(item, "InterfaceType", "interface_type"),
+                "address_source": self._item_value(item, "AddressSource", "address_source"),
+                "lease_time_remaining": self._item_value(item, "LeaseTimeRemaining", "lease_time_remaining"),
+                "guest": self._as_bool(self._item_value(item, "X_AVM-DE_Guest", "guest")),
+            }
+            for item in attributes
+            if self._as_bool(self._item_value(item, "Active", "active", "status"))
+        ]
+        for item in active_hosts:
+            self._fill_host_address_details(hosts, item)
+        return active_hosts
+
+    def _fill_host_address_details(self, hosts: FritzHosts, item: dict[str, Any]) -> None:
+        """Recover DHCP details omitted by some versions of the bulk host list."""
+        if item["address_source"] is not None and item["lease_time_remaining"] is not None:
+            return
+        mac = self._format_mac(item["mac"])
+        ip = self._clean_string(item["ip"])
+        if not mac or not ip or ip in self.excluded:
+            return
+        try:
+            address = ipaddress.ip_address(ip)
+        except ValueError:
+            return
+        if not item["guest"] and not any(address in network for network in self.networks):
+            return
+        try:
+            details = hosts.get_specific_host_entry(mac)
+        except Exception as err:
+            _LOGGER.debug("FRITZ!Box host address details unavailable: %s", err)
+            return
+        # A MAC can have more than one address. Avoid attaching a different lease.
+        if details.get("NewIPAddress") == ip:
+            if item["address_source"] is None:
+                item["address_source"] = details.get("NewAddressSource")
+            if item["lease_time_remaining"] is None:
+                item["lease_time_remaining"] = details.get("NewLeaseTimeRemaining")
+
+    @staticmethod
+    def _get_host_attributes(hosts: FritzHosts) -> list[dict[str, Any]] | None:
+        try:
+            attributes = hosts.get_hosts_attributes()
+        except Exception as err:
+            _LOGGER.debug("FRITZ!Box extended host list unavailable: %s", err)
+            return None
+        if not isinstance(attributes, list) or not all(isinstance(item, dict) for item in attributes):
+            return None
+        return attributes
+
+    def _get_fritz_data(self) -> FritzScan:
+        hosts = self._create_hosts_client()
+        active_hosts = self._get_active_hosts(hosts)
+        guest_info = self._get_guest_data(hosts, active_hosts, read_host_attributes=False)
         if (
             monotonic() - self._router_info_checked
             >= FRITZ_DEVICE_INFO_INTERVAL_SECONDS
@@ -441,7 +514,8 @@ class FritzBoxScanner:
         return info
 
     def _get_guest_data(
-        self, hosts: FritzHosts, active_hosts: list[dict[str, Any]]
+        self, hosts: FritzHosts, active_hosts: list[dict[str, Any]], *,
+        read_host_attributes: bool = True,
     ) -> dict[str, Any]:
         """Annotate active hosts and return guest WLAN status."""
         guest_info: dict[str, Any] = {
@@ -451,11 +525,8 @@ class FritzBoxScanner:
         }
         guest_macs: set[str] = set()
         guest_ips: set[str] = set()
-        try:
-            attributes = hosts.get_hosts_attributes()
-        except Exception as err:
-            _LOGGER.debug("FRITZ!Box extended host list unavailable: %s", err)
-        else:
+        if read_host_attributes:
+            attributes = self._get_host_attributes(hosts) or []
             for item in attributes:
                 if not self._as_bool(
                     self._item_value(item, "X_AVM-DE_Guest", "guest")

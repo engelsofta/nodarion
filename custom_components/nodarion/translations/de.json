@@ -110,6 +110,7 @@
       "adguard_host_required": "Für die AdGuard-Home-Auswertung wird eine Adresse benötigt",
       "adguard_credentials_incomplete": "Benutzername und Passwort entweder beide eintragen oder beide leer lassen",
       "cannot_connect": "Ein aktivierter lokaler Dienst ist nicht erreichbar",
+      "fritz_timeout": "Die FRITZ!Box hat nicht rechtzeitig geantwortet",
       "invalid_auth": "Die angegebenen Zugangsdaten wurden abgelehnt",
       "invalid_time": "Gib eine gültige Uhrzeit im Format HH:MM ein.",
       "invalid_dns_provider": "Bitte einen unterstützten DNS-Anbieter wählen"
@@ -202,6 +203,7 @@
       "adguard_host_required": "Für die AdGuard-Home-Auswertung wird eine Adresse benötigt",
       "adguard_credentials_incomplete": "Benutzername und Passwort entweder beide eintragen oder beide leer lassen",
       "cannot_connect": "Ein aktivierter lokaler Dienst ist nicht erreichbar",
+      "fritz_timeout": "Die FRITZ!Box hat nicht rechtzeitig geantwortet",
       "invalid_auth": "Die angegebenen Zugangsdaten wurden abgelehnt",
       "invalid_time": "Gib eine gültige Uhrzeit im Format HH:MM ein.",
       "invalid_dns_provider": "Bitte einen unterstützten DNS-Anbieter wählen"

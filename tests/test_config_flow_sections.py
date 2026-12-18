@@ -65,6 +65,7 @@ def load_flow():
         "async_get_adapters": AsyncMock(return_value=[]),
         "InvalidAuthError": type("InvalidAuthError", (Exception,), {}),
         "CannotConnectError": type("CannotConnectError", (Exception,), {}),
+        "FritzConnectionTimeoutError": type("FritzConnectionTimeoutError", (Exception,), {}),
     })
     source = ast.parse((COMPONENT / "config_flow.py").read_text(encoding="utf-8"))
     source.body = [node for node in source.body if not isinstance(node, (ast.Import, ast.ImportFrom))]

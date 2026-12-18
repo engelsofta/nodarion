@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.35.1
+
+**🐢 Slow routers deserve fast introductions.**
+
+- FRITZ!Box setup checks the connection without making the router take attendance. Timeouts now get a specific message.
+- Device discovery reads the host list in bulk when supported, with targeted lookups for missing DHCP details and the legacy fallback for older routers.
+- Periodic scans have up to 120 seconds to finish on busy routers.
+
+Thanks to @nicolap75 for the detailed report and workaround in #33.
+
 ## 1.35.0
 
 **🔌 The cables have stage presence now.**

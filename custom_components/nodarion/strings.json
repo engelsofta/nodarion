@@ -110,6 +110,7 @@
       "adguard_host_required": "An address is required for AdGuard Home analysis",
       "adguard_credentials_incomplete": "Enter both username and password, or leave both blank",
       "cannot_connect": "Could not connect to an enabled local service",
+      "fritz_timeout": "The FRITZ!Box did not respond in time",
       "invalid_auth": "The supplied credentials were rejected",
       "invalid_time": "Enter a valid time in HH:MM format.",
       "invalid_dns_provider": "Select a supported DNS provider"
@@ -202,6 +203,7 @@
       "adguard_host_required": "An address is required for AdGuard Home analysis",
       "adguard_credentials_incomplete": "Enter both username and password, or leave both blank",
       "cannot_connect": "Could not connect to an enabled local service",
+      "fritz_timeout": "The FRITZ!Box did not respond in time",
       "invalid_auth": "The supplied credentials were rejected",
       "invalid_time": "Enter a valid time in HH:MM format.",
       "invalid_dns_provider": "Select a supported DNS provider"

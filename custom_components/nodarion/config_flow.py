@@ -47,6 +47,7 @@ from .const import (
 )
 from .connection_validation import (
     CannotConnectError,
+    FritzConnectionTimeoutError,
     InvalidAuthError,
     async_validate_connections,
 )
@@ -88,6 +89,8 @@ async def _async_validate_input(
         await async_validate_connections(hass, connection_values)
     except InvalidAuthError:
         errors["base"] = "invalid_auth"
+    except FritzConnectionTimeoutError:
+        errors["base"] = "fritz_timeout"
     except CannotConnectError:
         errors["base"] = "cannot_connect"
     return errors
