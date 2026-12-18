@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.35.2
+
+**✨ The mesh has glass, and your Wi-Fi has choreography.**
+
+- Gave the Mesh map rounded glass tiles, crisp device icons, and cleaner labels. The FRITZ!Box gets a champagne-gold finish.
+- When the FRITZ!Box reports a real access-point change, the device glides to its new spot over about three seconds. A soft pulse and a brief glow on the new link show what moved.
+- Kept routine layout updates snappy and respected reduced-motion preferences.
+
 ## 1.35.1
 
 **🐢 Slow routers deserve fast introductions.**

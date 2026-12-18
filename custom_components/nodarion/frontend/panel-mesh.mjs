@@ -61,9 +61,9 @@ export const meshStyles = `
   .mesh-scroll.is-panning, .mesh-scroll.is-panning .mesh-node { cursor: grabbing; }
   .mesh-canvas { position: relative; overflow: clip; }
   .mesh-heading small { margin-left: auto; color: var(--ns-muted); }
-  .mesh-map .mesh-node:not(.client) { --node-size: 60px; z-index: 2; }
-  .mesh-map .mesh-node.master { --node-size: 72px; }
-  .mesh-map .mesh-node:not(.client) strong { font-size: 13px; font-weight: 700; }
+  .mesh-map .mesh-node:not(.client) { --node-size: 46px; z-index: 2; }
+  .mesh-map .mesh-node.master { --node-size: 58px; }
+  .mesh-map .mesh-node:not(.client) strong { font-size: 13px; font-weight: 550; }
   .mesh-lines line.backhaul { stroke-width: 3.4; opacity: .94; }
   .mesh-stage {
     position: absolute; transform-origin: top left;
@@ -92,67 +92,81 @@ export const meshStyles = `
   }
   .mesh-node {
     position: absolute; z-index: 1; display: grid; justify-items: center;
-    gap: 7px; width: 112px; padding: 0; border: 0; border-radius: 10px;
-    background: transparent; color: #eaf0fc; font: inherit; cursor: pointer;
+    width: var(--node-size); padding: 0; border: 0; border-radius: 11px;
+    background: transparent; color: var(--ns-text); font: inherit;
+    cursor: grab; touch-action: none;
     transform-origin: 50% calc(var(--node-size) / 2); transform: translate(-50%, calc(-1 * var(--node-size) / 2)) scale(var(--node-compensation, 1));
     --node-size: 44px;
     animation: mesh-link-in .45s both;
   }
-  .mesh-node.master { --node-size: 58px; }
-  .mesh-node.client { --node-size: 34px; width: 116px; }
-  .mesh-node.client ha-icon { --mdc-icon-size: 16px; }
-  .mesh-node.client strong { font-size: 12px; font-weight: 500; }
-  .mesh-node.client .mesh-device { box-shadow: none; }
+  .mesh-node.client { --node-size: 34px; }
   .mesh-legend .radio-sample::before { display: none; }
   .radio-sample svg { margin-right: 5px; vertical-align: middle; }
-  .mesh-node.client .mesh-device i { width: 5px; height: 5px; }
   .mesh-map:has(.mesh-node.client) .mesh-scroll { max-height: 70vh; }
   .mesh-node:focus-visible { outline: 2px solid #8fe3ff; outline-offset: 4px; }
   .mesh-device {
     position: relative; display: grid; place-items: center;
-    width: var(--node-size); height: var(--node-size); border-radius: 50%;
-    color: #b2e6ff; background: #152940; border: 1px solid #679bbc;
-    box-shadow: 0 0 22px #63c8ff30; transition: box-shadow .25s, scale .25s;
+    box-sizing: border-box; width: var(--node-size); height: var(--node-size);
+    border-radius: calc(var(--node-size) * .28);
+    --tile-tint: var(--mesh-group-color,var(--mesh-lan));
+    --tile-base: #242927;
+    --tile-icon: #f7faf9;
+    --tile-dot-edge: #26302c;
+    --tile-edge: color-mix(in srgb,var(--tile-tint) 42%,#adb8b4);
+    color: var(--tile-icon);
+    border: 1px solid var(--tile-edge);
+    background:
+      linear-gradient(155deg,#ffffff38,transparent 58%),
+      linear-gradient(170deg,transparent 36%,color-mix(in srgb,var(--tile-tint) 25%,transparent)),
+      color-mix(in srgb,var(--tile-tint) 14%,var(--tile-base));
+    box-shadow: inset 0 1px 2px #ffffff38,inset 0 -1px 4px #ffffff16,0 3px 9px #0005;
+    transition: box-shadow .2s ease, scale .2s ease;
   }
+  .mesh-device ha-icon { --mdc-icon-size: 22px; }
+  .mesh-node.client ha-icon { --mdc-icon-size: 18px; }
   .mesh-node.master .mesh-device {
-    color: #ffe1a1; background: #302a2f; border-color: #f3c674;
-    box-shadow: 0 0 0 7px #f3c67420, 0 0 30px #f3c67448;
+    --tile-tint: #e2bc73;
+    --tile-base: #403522;
+    --tile-edge: #ddbd82;
+    box-shadow: inset 0 1px 3px #fff3cc80,inset 0 -1px 5px #f4c87950,0 4px 14px #b58b3b40;
   }
+  .mesh-node.master ha-icon { --mdc-icon-size: 30px; }
   .mesh-device i {
-    position: absolute; right: 0; bottom: 2px; color: var(--mesh-strong);
-    outline: 2px solid #142136;
+    position: absolute; right: 1px; bottom: 1px; color: var(--mesh-strong);
+    width: 6px; height: 6px; outline: 1px solid var(--tile-dot-edge);
   }
-  .mesh-node.offline .mesh-device { color: #adb7ca; border-color: #748097; box-shadow: none; }
-  .mesh-node.offline .mesh-device i { color: var(--mesh-weak); }
+  .mesh-node.master .mesh-device i { width: 8px; height: 8px; right: 3px; bottom: 3px; }
+  .mesh-node.is-handover .mesh-device::after {
+    content: ""; position: absolute; inset: -4px; pointer-events: none;
+    border: 1px solid var(--mesh-accent); border-radius: inherit;
+    animation: mesh-handover-halo 1.5s ease-in-out 2;
+  }
+  .mesh-lines line.is-handover {
+    animation: mesh-handover-link 3s ease-in-out both;
+  }
+  @keyframes mesh-handover-halo {
+    0%, 100% { opacity: 0; scale: .94; }
+    45% { opacity: .8; scale: 1.14; }
+  }
+  @keyframes mesh-handover-link {
+    0% { opacity: 0; }
+    38%, 68% { opacity: 1; filter: drop-shadow(0 0 3px var(--mesh-accent)); }
+  }
+  .mesh-node.offline .mesh-device { --tile-tint: #929792; --tile-icon: #c6cbc8; --tile-edge: #828984; }
+  .mesh-node.offline .mesh-device i { color: var(--mesh-unknown); }
   .mesh-node:hover .mesh-device, .mesh-node[aria-pressed="true"] .mesh-device {
-    scale: 1.1; box-shadow: 0 0 0 5px #81d6ff46, 0 0 30px #81d6ff65;
-  }
-  .mesh-node strong {
-    padding: 2px 5px; border-radius: 5px; background: #0b1323e8;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 11px; line-height: 1.4;
-  }
-  .mesh-node, .mesh-node.client { width: var(--node-size); }
-  .mesh-node .mesh-device {
-    border-radius: 11px; background: #254456; border-color: #6094a7;
-    box-shadow: none;
-  }
-  .mesh-node.master .mesh-device {
-    background: #534424; border-color: #c9a96f; box-shadow: none;
-  }
-  .mesh-node.client .mesh-device {
-    border-radius: 50%; background: #203d3b; color: #b0e5d7; border-color: #618f83;
-  }
-  .mesh-node.offline .mesh-device {
-    background: #33404b; color: #bec7d4; border-color: #7e8996;
+    scale: 1.06;
+    box-shadow: inset 0 1px 3px #ffffff65,0 0 0 2px color-mix(in srgb,var(--tile-tint) 42%,transparent),0 4px 12px #0005;
   }
   .mesh-node strong {
     position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
-    width: max-content; max-width: 124px; padding: 2px 4px; background: #181d25e8;
+    width: max-content; max-width: 124px; padding: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; font-weight: 500; line-height: 1.4;
+    text-shadow: 0 1px 4px #000c;
   }
   .mesh-node.label-left strong { left: auto; right: calc(100% + 8px); }
   .mesh-node:hover, .mesh-node:focus-visible, .mesh-node[aria-pressed="true"] { z-index: 2; }
-  .mesh-node { cursor: grab; touch-action: none; }
 
   .mesh-map .leaving { pointer-events: none; animation: mesh-link-out .4s both; }
   .mesh-legend { padding: 13px 0; color: #d3def1; font-size: 12px; }
@@ -181,9 +195,12 @@ export const meshStyles = `
     backdrop-filter: blur(18px); color: var(--ns-text);
   }
   .mesh-heading { gap: 12px 16px; }
-  :host(:not([data-theme="light"])) .mesh-scroll { background:rgba(13,15,20,.26); border-radius:16px; }
+  :host(:not([data-theme="light"])) .mesh-scroll {
+    background: radial-gradient(ellipse at 48% 42%,#342b26 0%,#221e1c 76%);
+    border-radius: 16px;
+  }
   .mesh-count, .mesh-empty, .mesh-legend, .mesh-details small { color: var(--ns-muted); }
-  .mesh-details, .mesh-node strong {
+  .mesh-details {
     background: var(--ns-room-glass); color: var(--ns-text); border: 1px solid var(--ns-line);
   }
   .mesh-details {
@@ -192,16 +209,6 @@ export const meshStyles = `
     box-shadow: inset 0 1px 0 var(--mesh-highlight);
   }
   .mesh-details strong { color: var(--ns-text); }
-  .mesh-node strong {
-    border-radius: 8px; padding-inline: 6px; box-shadow: 0 2px 6px #0002;
-  }
-  .mesh-node .mesh-device {
-    background-image: linear-gradient(155deg,var(--mesh-highlight),transparent 64%);
-    box-shadow: inset 0 1px 0 var(--mesh-highlight),0 4px 10px #0004;
-  }
-  .mesh-node.master .mesh-device {
-    box-shadow: inset 0 1px 0 var(--mesh-highlight),0 0 0 5px color-mix(in srgb,var(--mesh-accent) 15%,transparent);
-  }
   .mesh-node { transition: opacity .22s ease; }
   .mesh-node.outside-selection { opacity: .42; }
   .mesh-search { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -231,8 +238,8 @@ export const meshStyles = `
     box-shadow:inset 0 1px 0 var(--mesh-highlight),0 2px 5px #0002;
   }
   .mesh-visibility button[aria-pressed="true"] ha-icon { color:var(--mesh-group-color); }
-  .mesh-node[data-group] .mesh-device ha-icon { color:var(--mesh-group-color); }
-  .mesh-node[data-group].offline .mesh-device ha-icon { opacity:.58; }
+  .mesh-node:not(.client) .mesh-device { --tile-tint: var(--mesh-lan); }
+  .mesh-node:not(.client).master .mesh-device { --tile-tint: #e2bc73; }
   .mesh-link-tooltip {
     position:absolute; z-index:6; pointer-events:none; display:grid; gap:5px;
     max-width:min(310px,calc(100% - 16px)); box-sizing:border-box; padding:10px 13px;
@@ -259,18 +266,19 @@ export const meshStyles = `
     --mesh-powerline: #7650a4; --mesh-accent: #855816;
     --mesh-highlight: rgba(255,255,255,.45); --mesh-pane: rgba(242,246,250,.34);
   }
-  :host([data-theme="light"]) .mesh-map .mesh-node[data-group] .mesh-device {
-    background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--mesh-group-color) 18%,#fff));
-    border-color:color-mix(in srgb,var(--mesh-group-color) 65%,#fff);
-    box-shadow:0 2px 6px #382e2326,inset 0 1px #fff;
+  :host([data-theme="light"]) .mesh-map .mesh-device {
+    --tile-base: #fffdf8;
+    --tile-icon: #30423d;
+    --tile-dot-edge: #fffdf8;
+    box-shadow: 0 2px 7px #382e2329,inset 0 1px 2px #fff;
   }
   :host([data-theme="light"]) .mesh-map .mesh-node.master .mesh-device {
-    box-shadow:0 2px 8px #382e2333,0 0 0 4px #85581626;
+    --tile-base: #f0dfc0;
+    --tile-icon: #604519;
+    --tile-edge: #ab8753;
   }
-  :host([data-theme="light"]) .mesh-map .mesh-device i { outline-color:#fff; }
-  :host([data-theme="light"]) .mesh-map .mesh-node strong {
-    background:#fffdf9; color:#303532; border-color:#bcb8ae;
-  }
+  :host([data-theme="light"]) .mesh-map .mesh-node.offline .mesh-device { --tile-icon: #656d68; }
+  :host([data-theme="light"]) .mesh-map .mesh-node strong { text-shadow:none; }
   :host([data-theme="light"]) .mesh-details {
     background:linear-gradient(145deg,#fffdf9,#f4f1eb); border-color:#c5bfb3;
   }
@@ -289,6 +297,8 @@ export const meshStyles = `
 `;
 
 const SVG = "http://www.w3.org/2000/svg";
+const HANDOVER_DURATION = 3000;
+const LAYOUT_DURATION = 460;
 const radioPatterns = { "2,4 GHz": "1 6", "5 GHz": "13 6", "6 GHz": "9 4 3 4" };
 const mixedRadioPattern = "13 5 1 5";
 const visibilityGroups = {
@@ -453,6 +463,8 @@ export class NodarionMeshMap {
     this.svg = container.querySelector("svg");
     this.zoom = 1;
     this.manualPositions = new Map();
+    this.clientParents = new Map();
+    this.handovers = new Map();
     this.viewport = container.querySelector(".mesh-scroll");
     this.tooltip = container.querySelector(".mesh-link-tooltip");
     this.viewport.addEventListener("pointermove", (event) => this.hoverLink(event));
@@ -634,6 +646,7 @@ export class NodarionMeshMap {
       this.nodes.delete(id);
       this.positions.delete(id);
       this.manualPositions.delete(id);
+      this.handovers.delete(id);
     }
     const bands = new Map();
     this.media = new Map();
@@ -656,7 +669,16 @@ export class NodarionMeshMap {
       if (node.master || node.client) continue;
       for (const key of pathToMaster(node.id, nodes, links)) this.backhaul.add(key);
     }
-    this.positionClients(nodes, links);
+    const parents = this.positionClients(nodes, links);
+    for (const [id, parent] of parents) {
+      const previous = this.clientParents.get(id);
+      if (topology?.fresh && previous?.reported && parent.reported && previous.id !== parent.id) {
+        this.handovers.set(id, { key: parent.key, deadline: performance.now() + HANDOVER_DURATION });
+      } else if (this.handovers.get(id)?.key !== parent.key) {
+        this.handovers.delete(id);
+      }
+    }
+    this.clientParents = parents;
     this.stage.style.setProperty("--rings", rings);
     this.coordinates = (point) => ({
       x: CENTER + point.x * (clientCount ? 30 : 34) / rings,
@@ -734,7 +756,12 @@ export class NodarionMeshMap {
       const client = clients.has(link.source) ? link.source : link.target;
       if (!clients.has(client)) continue;
       if (!parents.has(client) || (link.signal ?? -Infinity) > (parents.get(client).signal ?? -Infinity)) {
-        parents.set(client, { id: link.source === client ? link.target : link.source, signal: link.signal });
+        parents.set(client, {
+          id: link.source === client ? link.target : link.source,
+          signal: link.signal,
+          reported: !link.unreported,
+          key: linkKey(link),
+        });
       }
     }
     const groups = new Map();
@@ -833,6 +860,7 @@ export class NodarionMeshMap {
     scale = Math.min(scale, 1.5);
     this.stage.style.setProperty("--stage-width", `${clients.size ? Math.ceil(width * scale) : 310}px`);
     this.stage.style.setProperty("--stage-height", `${clients.size ? Math.ceil(height * scale) : 300}px`);
+    return parents;
   }
 
   updateNode(node, band) {
@@ -855,7 +883,7 @@ export class NodarionMeshMap {
       button.type = "button";
       button.className = "mesh-node";
       button.dataset.node = node.id;
-      button.innerHTML = `<span class="mesh-device"><ha-icon></ha-icon><i></i></span><strong></strong>`;
+      button.innerHTML = `<span class="mesh-device" aria-hidden="true"><ha-icon></ha-icon><i></i></span><strong></strong>`;
       this.stage.append(button);
       this.nodes.set(node.id, button);
     }
@@ -948,15 +976,32 @@ export class NodarionMeshMap {
     const end = new Map([...this.positions].map(([id, point]) => [id, this.graphPoint(id, point)]));
     const edges = links.map((link) => [link, this.lines.get(linkKey(link))]);
     const started = performance.now();
+    const animate = !immediate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!animate) this.handovers.clear();
+    const activeKeys = new Set([...this.handovers.values()].map(({ key }) => key));
+    for (const [key, line] of this.lines) line.classList.toggle("is-handover", activeKeys.has(key));
     const draw = (time) => {
-      const progress = 1 - (1 - Math.min(1, Math.max(0, (time - started) / 460))) ** 3;
+      let moving = false;
       this.drawnPositions = new Map();
       for (const [id, target] of end) {
         const origin = start.get(id) ?? target;
-        const x = origin.x + (target.x - origin.x) * progress;
-        const y = origin.y + (target.y - origin.y) * progress;
+        const handover = this.handovers.get(id);
+        const duration = handover ? Math.max(1, handover.deadline - started) : LAYOUT_DURATION;
+        const fraction = animate ? Math.min(1, Math.max(0, (time - started) / duration)) : 1;
+        const progress = handover ? fraction ** 2 * (3 - 2 * fraction) : 1 - (1 - fraction) ** 3;
+        const dx = target.x - origin.x;
+        const dy = target.y - origin.y;
+        const arc = handover ? .10 * Math.sin(Math.PI * progress) : 0;
+        const x = origin.x + dx * progress - dy * arc;
+        const y = origin.y + dy * progress + dx * arc;
         this.drawnPositions.set(id, { x, y });
         const button = this.nodes.get(id);
+        button.classList.toggle("is-handover", Boolean(handover) && fraction < 1);
+        if (handover && fraction === 1) {
+          this.handovers.delete(id);
+          this.lines.get(handover.key)?.classList.remove("is-handover");
+        }
+        if (fraction < 1 && (handover || dx || dy)) moving = true;
         button.style.left = `${x}%`;
         button.style.top = `${y}%`;
       }
@@ -969,13 +1014,10 @@ export class NodarionMeshMap {
         line.setAttribute("x2", `${target.x}%`);
         line.setAttribute("y2", `${target.y}%`);
       }
-      if (progress < 1 && this.stage.isConnected) this.frame = requestAnimationFrame(draw);
+      if (moving && this.stage.isConnected) this.frame = requestAnimationFrame(draw);
       else this.placeLabels();
     };
-    const moving = [...end].some(([id, point]) =>
-      start.has(id) && (start.get(id).x !== point.x || start.get(id).y !== point.y));
-    draw(!immediate && moving && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? started : started + 460);
+    draw(started);
   }
 
   removeWithFade(element) {
